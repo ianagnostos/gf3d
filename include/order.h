@@ -26,5 +26,8 @@ void order_new_day();
 //score goes back to 0 and the day is reset
 void order_new_game();
 
+//return 1 if day over, 0 if not
+int order_day_over();
+
 #endif
 

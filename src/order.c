@@ -15,6 +15,9 @@
 #define HUD_SCORE_Y          40
 #define HUD_ORDERS_Y         70
 #define HUD_LINE_HEIGHT      30
+#define HUD_DAY_Y			 10
+
+#define DAY_LENGTH 180.0f //three minutes per round
 
 typedef struct
 {
@@ -41,6 +44,8 @@ static int    recipeCount = 0;					//amount of valid recipes, used when traversi
 static Order  orders[MAX_ORDERS];				//stores orders when spawned, changes every frame
 static float  spawnTimer = SPAWN_FIRST_ORDER;
 static int    score = 0;
+static float  dayTimer = DAY_LENGTH;			//seconds left in the current day
+static int    dayNumber = 1;
 
 //private helpers
 static ItemState string_to_state(const char* s);						//convert def file value to ENUM
@@ -140,6 +145,8 @@ int orders_init(const char* recipeDef)
 void order_update(float dt)
 {
 	spawnTimer -= dt;
+	dayTimer -= dt;
+	if (dayTimer < 0) dayTimer = 0;
 	if (spawnTimer <= 0)
 	{
 		order_spawn();
@@ -192,7 +199,13 @@ int order_serve(Entity* plateEnt)
 void order_draw()
 {
 	GFC_TextLine text;
+	int secondsLeft;
 	int i, line = 0;
+
+	//day + clock HUD
+	secondsLeft = (int)ceilf(dayTimer);
+	gfc_line_sprintf(text, "Day %i   %i:%02i", dayNumber, secondsLeft / 60, secondsLeft % 60);
+	gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(HUD_X, HUD_DAY_Y));
 
 	//score HUD
 	gfc_line_sprintf(text, "Score: %i", score);
@@ -215,12 +228,20 @@ void order_new_day()
 {
 	memset(orders, 0, sizeof(orders));
 	spawnTimer = SPAWN_FIRST_ORDER;
+	dayTimer = DAY_LENGTH;
 }
 
 void order_new_game()
 {
 	score = 0;
+	dayNumber = 1;
 	order_new_day();
+}
+
+int order_day_over()
+{
+	if (dayTimer <= 0) return 1;
+	return 0;
 }
 
 static int recipe_matches_plate(Recipe* recipe, ItemData* plate)

@@ -136,6 +136,12 @@ int main(int argc,char *argv[])
                 entity_system_update();
                 entity_system_think();
                 order_update(dt);
+                if (order_day_over())
+                {
+                    world_clear();
+                    gameState = SHOP;
+                    slog("day over, going to shop");
+                }
             case MENU:
                 menuResult = menu_update();
                 if (menuResult == MENU_QUIT) _done = 1;
