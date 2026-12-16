@@ -3,7 +3,7 @@
 
 #include "gf3d_entity.h"
 
-#define MAX_PLATES 4
+#define MAX_PLATES 12
 
 typedef struct StationData_S
 {

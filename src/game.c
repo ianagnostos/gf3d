@@ -32,6 +32,7 @@
 #include "order.h"
 #include "menu.h"
 #include "shop.h"
+#include "upgrades.h"
 
 extern int __DEBUG;
 
@@ -105,6 +106,15 @@ int main(int argc,char *argv[])
     else
         slog("recipe defs loaded");
 
+    if (!upgrades_init("defs/shop.def"))
+    {
+        slog("shop defs failed to load");
+        slog_sync();
+        return 1;
+    }
+    else
+        slog("shop defs loaded");
+
     //game init
     srand(SDL_GetTicks());
     gf2d_mouse_load("actors/mouse.actor");
@@ -146,15 +156,18 @@ int main(int argc,char *argv[])
                     gameState = SHOP;
                     slog("day over, going to shop");
                 }
+                break;
             case MENU:
                 menuResult = menu_update();
                 if (menuResult == MENU_QUIT) _done = 1;
                 if (menuResult == MENU_PLAY)
                 {
                     order_new_game();
+                    upgrade_reset();
                     if (world_start(menu_get_player_count()))
                         gameState = PLAYING;
                 }
+                break;
             case SHOP:
                 shopResult = shop_update();
                 if (shopResult == SHOP_NEXT_DAY)
@@ -258,6 +271,7 @@ static int kitchen_load(const char* filename)
     SJson* list;
     SJson* entry;
     GFC_TextLine name;
+    GFC_TextLine unlock;
     GFC_Vector3D position;
     int i, count;
 
@@ -287,18 +301,26 @@ static int kitchen_load(const char* filename)
             sj_free(json);
             return 0;
         }
+
         if (!sj_object_line_value(entry, "name", name))
         {
             slog("kitchen: entry %i has no name", i);
             sj_free(json);
             return 0;
         }
+
         if (!sj_object_get_vector3d(entry, "position", &position))
         {
             slog("kitchen: entry %i (%s) has no position", i, name);
             sj_free(json);
             return 0;
         }
+
+        if (sj_object_line_value(entry, "unlock", unlock))
+        {
+            if (!upgrade_level(unlock)) gfc_line_cpy(name, "counter");
+        }
+
         if (!station_spawn(name, position))
         {
             slog("kitchen: entry %i (%s) failed to spawn", i, name);

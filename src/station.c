@@ -1,12 +1,11 @@
 #include "simple_logger.h"
 #include "gfc_config.h"
 #include "gfc_config_def.h"
-
-#include "level.h"
 #include "item.h"
 #include "player.h"
 #include "station.h"
 #include "order.h"
+#include "upgrades.h"
 
 #define MAX_STATIONS 64
 
@@ -19,7 +18,7 @@
 #define BAR_Z_INC 0.5f		//scale added to z so progress bar layers dont overlap completely
 
 #define SLAB_HEIGHT      0.9f		//thickness of one drawn plate slab
-#define MAX_SLAB_DRAWN  8	
+#define MAX_SLAB_DRAWN  10	
 
 #define DIRTY_PLATE_COLOR gfc_color(0.45f, 0.38f, 0.30f, 1.0f)
 
@@ -460,6 +459,8 @@ static void crate_interact(StationData* self, Entity* player)
 
 static void crate_setup(StationData* st, SJson* def)
 {
+	GFC_TextLine upgradeName;
+
 	if (!sj_object_line_value(def, "gives", st->gives))
 		slog("crate has no gives in its def");
 	st->stock = -1;
@@ -469,6 +470,14 @@ static void crate_setup(StationData* st, SJson* def)
 		sj_get_float_value(sj_object_get_value(def, "stock"), &amount);
 		st->stock = amount;
 	}
+
+	if ((st->stock >= 0) && (sj_object_line_value(def, "stockUpgrade", upgradeName)))
+	{
+		if (!upgrade_exists(upgradeName))
+			slog("'%s' is not in upgrades.def", upgradeName);
+		st->stock += (int)upgrade_effect(upgradeName);
+	}
+
 	st->interact = crate_interact;
 	st->can_accept = no_accept;
 	st->draw = crate_draw;
@@ -565,7 +574,7 @@ static void board_use(StationData* self, Entity* player, float dt)
 {
 	ItemData* data = item_get_data(self->slot);
 	if ((!data) || (!data->choppable) || (data->state != ITEM_RAW)) return;
-	self->progress += dt;
+	self->progress += dt * (1.0f + upgrade_effect("sharp_knives"));
 	if (self->progress >= self->duration)
 	{
 		data->state = ITEM_CHOPPED;
@@ -619,7 +628,7 @@ static void stove_tick(StationData* self, float dt)
 
 	if ((data->cookable) && (data->state != ITEM_COOKED) && (data->state != ITEM_BURNT))
 	{
-		self->progress += dt;
+		self->progress += dt * (1.0f + upgrade_effect("better_burners"));
 		if (self->progress >= self->duration)
 		{
 			data->state = ITEM_COOKED;

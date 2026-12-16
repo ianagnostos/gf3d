@@ -68,6 +68,7 @@
 			"mode" : "crate",
 			"gives" : "plate",
 			"stock" : 4,
+			"stockUpgrade" : "more_plates",
 			"model" : "models/primitives/cube.model",
 			"scale" : [10, 10, 6] ,
 			"bounds" : { "m": [-5, -5, -3] , "s" : [10, 10, 6] },

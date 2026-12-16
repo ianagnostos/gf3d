@@ -19,7 +19,6 @@ void order_draw();
 //returns players score
 int order_get_score();
 
-
 //clear every order and restart the spawn timer, score is kept
 void order_new_day();
 
@@ -29,13 +28,14 @@ void order_new_game();
 //return 1 if day over, 0 if not
 int order_day_over();
 
-
 //move on to the next day, money is kept
 void order_next_day();
 
-
 //the current day number, starting at 1
 int order_get_day();
+
+//takes money if there is enough, returns 1 if it was spent, 0 if not enough
+int order_spend(int amount);
 
 #endif
 

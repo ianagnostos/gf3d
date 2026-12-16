@@ -4,6 +4,7 @@
 #include "gfc_config.h"
 #include "item.h"
 #include "order.h"
+#include "upgrades.h"
 
 #define MAX_RECIPES   8				
 #define MAX_ORDERS    4				
@@ -17,7 +18,7 @@
 #define HUD_LINE_HEIGHT      30
 #define HUD_DAY_Y			 10
 
-#define DAY_LENGTH 150.0f //three minutes per round
+#define DAY_LENGTH 180.0f //three minutes per round
 
 typedef struct
 {
@@ -37,6 +38,7 @@ typedef struct
 	int   active;			//flag for if order is active
 	int   recipe;			//index into recipes[]
 	float timeLeft;			//number of seconds before order expires
+	float patience;			//full wait time for this order with upgrades
 } Order;
 
 static Recipe recipes[MAX_RECIPES];				//"menu" loads values from def and store in here, doesnt change
@@ -188,7 +190,7 @@ int order_serve(Entity* plateEnt)
 	if (most_urgent_index < 0) return 0; //if index is still -1 that means nothing was found
 
 	recipe = &recipes[orders[most_urgent_index].recipe];
-	points = recipe->points + (recipe->points * (orders[most_urgent_index].timeLeft / recipe->patience));
+	points = recipe->points + (recipe->points * (orders[most_urgent_index].timeLeft / orders[most_urgent_index].patience));
 	score += points;
 	slog("served %s: +%i", recipe->name, points);
 
@@ -233,7 +235,7 @@ void order_new_day()
 
 void order_new_game()
 {
-	score = 0;
+	score = 500;
 	dayNumber = 1;
 	order_new_day();
 }
@@ -251,6 +253,14 @@ void order_next_day()
 }
 
 int order_get_day() { return dayNumber; }
+
+int order_spend(int amount)
+{
+	if (amount < 0) return 0;
+	if (amount > score) return 0;
+	score -= amount;
+	return 1;
+}
 
 static int recipe_matches_plate(Recipe* recipe, ItemData* plate)
 {
@@ -301,7 +311,8 @@ static void order_spawn()
 		if (orders[i].active) continue;
 		orders[i].active = 1;
 		orders[i].recipe = gfc_random_int(recipeCount);
-		orders[i].timeLeft = recipes[orders[i].recipe].patience;
+		orders[i].patience = recipes[orders[i].recipe].patience * (1.0f + upgrade_effect("comfy_chairs"));
+		orders[i].timeLeft = orders[i].patience;
 		return;
 	}
 }

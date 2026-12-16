@@ -73,6 +73,7 @@
     <ClCompile Include="..\src\player.c" />
     <ClCompile Include="..\src\shop.c" />
     <ClCompile Include="..\src\station.c" />
+    <ClCompile Include="..\src\upgrades.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\gfc\include\gfc_actions.h" />
@@ -137,6 +138,7 @@
     <ClInclude Include="..\include\player.h" />
     <ClInclude Include="..\include\shop.h" />
     <ClInclude Include="..\include\station.h" />
+    <ClInclude Include="..\include\upgrades.h" />
     <ClInclude Include="fridge.h" />
     <ClInclude Include="level.h" />
   </ItemGroup>
