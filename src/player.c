@@ -8,6 +8,7 @@
 #include "level.h"
 #include "station.h"
 #include "draw_3d.h"
+#include "sfx.h"
 
 #define CAMERA_FOLLOW_DISTANCE 110
 #define CAMERA_HEIGHT 185
@@ -213,5 +214,9 @@ void player_set_holding(Entity* player, Entity* item)
 	PlayerEntityData* d;
 	if ((!player) || (!player->data)) return;
 	d = player->data;
+	if (item == d->holding) return;
+
+	if (item) sfx_play("pickup");
+	else sfx_play("putdown");
 	d->holding = item;
 }

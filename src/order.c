@@ -5,6 +5,7 @@
 #include "item.h"
 #include "order.h"
 #include "upgrades.h"
+#include "sfx.h"
 
 #define MAX_RECIPES   8				
 #define MAX_ORDERS    4				
@@ -162,6 +163,7 @@ void order_update(float dt)
 		if (orders[i].timeLeft <= 0)
 		{
 			slog("order expired: %s", recipes[orders[i].recipe].name);
+			sfx_play("expire");
 			orders[i].active = 0;
 			score -= ORDER_EXPIRE_PENALTY;
 			if (score < 0) score = 0; //no negative scores
@@ -192,6 +194,7 @@ int order_serve(Entity* plateEnt)
 	recipe = &recipes[orders[most_urgent_index].recipe];
 	points = recipe->points + (recipe->points * (orders[most_urgent_index].timeLeft / orders[most_urgent_index].patience));
 	score += points;
+	sfx_play("ding");
 	slog("served %s: +%i", recipe->name, points);
 
 	orders[most_urgent_index].active = 0;

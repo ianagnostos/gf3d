@@ -33,6 +33,7 @@
 #include "menu.h"
 #include "shop.h"
 #include "upgrades.h"
+#include "sfx.h"
 
 extern int __DEBUG;
 
@@ -56,6 +57,7 @@ void game_frame_delay();
 static int world_start(int playerCount);
 static void world_clear();
 static int kitchen_load(const char* filename);
+static void update_music();
 
 void exitGame()
 {
@@ -114,6 +116,15 @@ int main(int argc,char *argv[])
     }
     else
         slog("shop defs loaded");
+
+    if (!sfx_init("defs/sounds.def"))
+    {
+        slog("sound defs failed to load");
+        slog_sync();
+        return 1;
+    }
+    else
+        slog("sound defs loaded");
 
     //game init
     srand(SDL_GetTicks());
@@ -201,6 +212,7 @@ int main(int argc,char *argv[])
                 shop_draw();
                 break;
         }
+        update_music();
         gf2d_mouse_draw();
         gf3d_vgraphics_render_end();
 
@@ -332,6 +344,13 @@ static int kitchen_load(const char* filename)
     sj_free(json);
     slog("kitchen: spawned %i stations from %s", count, filename);
     return 1;
+}
+
+static void update_music()
+{
+    if (gameState == MENU) sfx_music_play("menu");
+    if (gameState == PLAYING) sfx_music_play("kitchen");
+    if (gameState == SHOP) sfx_music_play("menu");
 }
 
 /*eol@eof*/

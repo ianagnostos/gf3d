@@ -1,14 +1,14 @@
 {
 	"upgrades":
 	[
-	{
-		"name" : "extra_stove",
+		{
+			"name" : "extra_stove",
 			"label" : "Extra Stove",
 			"description" : "A second stove next to the first",
 			"cost" : 200,
 			"maxLevel" : 1,
 			"value" : 1.0
-	},
+		},
 		{
 			"name" : "extra_fryer",
 			"label" : "Extra Fryer",
@@ -20,38 +20,38 @@
 		{
 			"name" : "more_plates",
 			"label" : "More Plates",
-			"description" : "+2 plates in the plate stack",
+			"description" : "+1 plates in the plate stack",
 			"cost" : 100,
 			"costIncrease" : 50,
 			"maxLevel" : 3,
-			"value" : 2.0
+			"value" : 1.0
 		},
 		{
 			"name" : "sharper_knives",
 			"label" : "Sharper Knives",
-			"description" : "Chopping is 20% faster",
+			"description" : "Chopping is 40% faster",
 			"cost" : 120,
 			"costIncrease" : 80,
 			"maxLevel" : 3,
-			"value" : 0.2
+			"value" : 0.4
 		},
 		{
 			"name" : "comfier_chairs",
 			"label" : "Comfier Chairs",
-			"description" : "Customers wait 20% longer",
+			"description" : "Customers wait 40% longer",
 			"cost" : 120,
 			"costIncrease" : 80,
 			"maxLevel" : 3,
-			"value" : 0.2
+			"value" : 0.4
 		},
 		{
 			"name" : "stronger_burners",
 			"label" : "Stronger Burners",
-			"description" : "Stoves cook 20% faster",
+			"description" : "Stoves cook 40% faster",
 			"cost" : 150,
 			"costIncrease" : 100,
 			"maxLevel" : 2,
-			"value" : 0.2
+			"value" : 0.4
 		}
 	]
 }

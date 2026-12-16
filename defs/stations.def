@@ -2,7 +2,7 @@
 	"stations":
 	[
 		{
-		"name":"counter",
+			"name":"counter",
 			"mode" : "counter",
 			"model" : "models/primitives/cube.model",
 			"scale" : [10, 10, 6] ,

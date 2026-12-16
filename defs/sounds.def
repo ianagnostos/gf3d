@@ -1,0 +1,17 @@
+{
+	"sounds":
+	[
+		{ "name" : "pickup", "file" : "sounds/pickup.wav", "volume" : 0.8 },
+		{ "name" : "putdown", "file" : "sounds/pickup.wav", "volume" : 0.6 },
+		{ "name" : "ding", "file" : "sounds/ding.wav", "volume" : 1.0 },
+		{ "name" : "expire", "file" : "sounds/expire.wav", "volume" : 1.0 },
+		{ "name" : "sizzle", "file" : "sounds/sizzle.wav", "volume" : 0.5 },
+		{ "name" : "fry", "file" : "sounds/fryer.wav", "volume" : 0.5 }
+	],
+	"music":
+	[
+		{ "name" : "menu", "file" : "sounds/music/menu.ogg" },
+		{ "name" : "kitchen", "file" : "sounds/music/gameplay.ogg" }
+	]
+
+}

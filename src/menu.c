@@ -6,7 +6,7 @@
 #include "gf2d_font.h"
 
 #include "menu.h"
-
+#include "sfx.h"
 typedef struct
 {
     GFC_TextLine label;
@@ -64,6 +64,11 @@ void menu_draw()
 MenuResult menu_update()
 {
     if (!gf2d_mouse_button_pressed(0)) return MENU_NONE;
+
+    for (int i = 0; i < COUNT; i++)
+    {
+        if (gf2d_mouse_in_rect(buttons[i].box)) sfx_play("pickup");
+    }
 
     if (gf2d_mouse_in_rect(buttons[PLAY].box)) return MENU_PLAY;
 
