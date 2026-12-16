@@ -211,6 +211,18 @@ void order_draw()
 
 int order_get_score() { return score; }
 
+void order_new_day()
+{
+	memset(orders, 0, sizeof(orders));
+	spawnTimer = SPAWN_FIRST_ORDER;
+}
+
+void order_new_game()
+{
+	score = 0;
+	order_new_day();
+}
+
 static int recipe_matches_plate(Recipe* recipe, ItemData* plate)
 {
 	int used[MAX_INGREDIENTS] = { 0 };

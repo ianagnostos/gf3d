@@ -19,5 +19,12 @@ void order_draw();
 //returns players score
 int order_get_score();
 
+
+//clear every order and restart the spawn timer, score is kept
+void order_new_day();
+
+//score goes back to 0 and the day is reset
+void order_new_game();
+
 #endif
 

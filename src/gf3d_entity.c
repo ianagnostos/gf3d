@@ -88,6 +88,17 @@ void entity_free(Entity* ent)
 	memset(ent, 0, sizeof(Entity));
 }
 
+void entity_free_all()
+{
+	int i;
+	if (!entity_manager.entityList) return;
+	for (i = 0; i < entity_manager.maxEnts; i++)
+	{
+		if (entity_manager.entityList[i]._inuse)
+			entity_free(&entity_manager.entityList[i]);
+	}
+}
+
 void entity_draw(Entity* self)
 {
 	GFC_Box debug;

@@ -38,6 +38,8 @@ Entity *entity_new();
 
 void entity_free(Entity* ent);
 
+void entity_free_all();
+
 /*
 * @brief run updates on all active entities
 */

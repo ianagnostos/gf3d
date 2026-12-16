@@ -1,0 +1,33 @@
+classDiagram
+  direction LR
+  class UserProfileController {
+    +getUserProfile(auth0Id, req)
+    +createUserProfile(body, req)
+    +updateMyProfile(body, req)
+    +deleteMyProfile(req)
+  }
+  class expressAuthentication {
+    <<function>>
+    +verifies JWT and scope
+    +sets request.user.sub
+  }
+  class UserProfileRepository {
+    <<module>>
+    +createUserProfile()
+    +getUserProfileByAuth0Id()
+    +updateUserProfile()
+    +deleteUserProfile()
+  }
+  class UserProfile {
+    <<shared interface>>
+    +auth0Id, displayName, bio, ...
+    +visibility
+  }
+  class MongoDBConnection {
+    <<module>>
+    +collection
+  }
+  UserProfileController ..> expressAuthentication : guarded by jwt + scope
+  UserProfileController --> UserProfileRepository : uses
+  UserProfileRepository --> MongoDBConnection : uses
+  UserProfileRepository ..> UserProfile : maps documents to

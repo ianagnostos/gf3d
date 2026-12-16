@@ -30,7 +30,7 @@
 #include "draw_3d.h"
 
 #include "order.h"
-
+#include "menu.h"
 
 extern int __DEBUG;
 
@@ -38,11 +38,21 @@ static int _done = 0;
 static Uint32 frame_delay = 33;
 static float fps = 0;
 
+typedef enum
+{
+    MENU, 
+    PLAYING, 
+    SHOP
+}GameState;
+
+static GameState gameState = MENU;
+
 float dt = 0.033f;
 
 void parse_arguments(int argc,char *argv[]);
 void game_frame_delay();
-void spawn_everything();
+static void world_start(int playerCount);
+static void world_clear();
 
 void exitGame()
 {
@@ -54,6 +64,7 @@ int main(int argc,char *argv[])
 {
 
     Level* level;
+    MenuResult menuResult; 
     Uint64 NOW;
     Uint64 LAST = 0;
   
@@ -70,6 +81,7 @@ int main(int argc,char *argv[])
     gfc_sound_init_config("config/audio.cfg");
     gfc_input_init("config/input.cfg");
     gf2d_font_init("config/font.cfg");
+    menu_init();
     gf2d_actor_init(1000);
     draw_3d_init();
     entity_init(1000);
@@ -97,8 +109,6 @@ int main(int argc,char *argv[])
 
     NOW = SDL_GetPerformanceCounter();
 
-    spawn_everything();
-
     // main game loop    
     while(!_done)
     {
@@ -113,22 +123,49 @@ int main(int argc,char *argv[])
         gf2d_mouse_update();
         gf2d_font_update();
 
-        station_clear_highlights();
-        entity_system_update();
-        entity_system_think();
-        order_update(dt);
+        switch (gameState)
+        {
+            case PLAYING:
+                if (gfc_input_command_pressed("menu_back"))
+                {
+                    world_clear();
+                    gameState = MENU;
+                    break;
+                }
+                station_clear_highlights();
+                entity_system_update();
+                entity_system_think();
+                order_update(dt);
+            case MENU:
+                menuResult = menu_update();
+                if (menuResult == MENU_QUIT) _done = 1;
+                if (menuResult == MENU_PLAY)
+                {
+                    order_new_game();
+                    world_start(menu_get_player_count());
+                    gameState = PLAYING;
+                }
+            case SHOP:
+                break;
+        }
         
         gf3d_vgraphics_render_start();
-                //3D draws
+        switch (gameState)
+        {
+            case PLAYING:
                 slog_sync();
                 level_draw(level);
                 entity_system_draw();
-
-                //2D draws
-                gf2d_font_draw_line_tag("ALT+F4 to exit", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
                 order_draw();
-                gf2d_mouse_draw();
-
+                break;
+            case MENU:
+                menu_draw();
+                break;
+            case SHOP:
+                gf2d_font_draw_line_tag("SHOP", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
+                break;
+        }
+        gf2d_mouse_draw();
         gf3d_vgraphics_render_end();
 
         if (gfc_input_command_down("exit"))_done = 1; // exit condition
@@ -172,7 +209,7 @@ void game_frame_delay()
     fps = 1000.0/MAX(SDL_GetTicks() - then,0.001);
 }
 
-static void spawn_everything()
+static void world_start(int playerCount)
 {
     station_spawn("counter", gfc_vector3d(45, -35, 3));
     station_spawn("stove", gfc_vector3d(35, -35, 3));
@@ -218,6 +255,15 @@ static void spawn_everything()
     station_spawn("serving_window", gfc_vector3d(0, 55, 4));
 
     player_spawn(gfc_vector3d(15, 35, 4), 1);
-    player_spawn(gfc_vector3d(-15, 35, 4), 2);
+    if (playerCount == 2)
+        player_spawn(gfc_vector3d(-15, 35, 4), 2);
+    slog("world started with %i players", playerCount);
 }
+
+static void world_clear()
+{
+    entity_free_all();
+    slog("world cleared");
+}
+
 /*eol@eof*/

@@ -43,7 +43,6 @@ Entity* player_get(int index)
 
 Entity* player_spawn(GFC_Vector3D position, int index)
 {
-	//slog("in player spawn");
 
 	PlayerEntityData* data;
 	Entity* self;
@@ -52,9 +51,6 @@ Entity* player_spawn(GFC_Vector3D position, int index)
 
 	self = entity_new();
 	if (!self) return NULL;
-
-	
-	//slog("loading model");
 
 	self->model = model_load("models/primitives/cube.model");
 	self->position = position;
@@ -77,11 +73,9 @@ Entity* player_spawn(GFC_Vector3D position, int index)
 	{
 		data->speed = 1;
 		data->index = index;
-		data->facingY = 1;
 		data->facingY = 0;
 	}
 
-	//slog("end of player spawn");
 	players[index-1] = self;
 	return self;
 }
@@ -94,7 +88,7 @@ void player_free(Entity* self)
 	players[data->index - 1] = NULL;
 	free(data);
 	self->data = NULL;
-	//clean up borrowed resourcess
+	//clean up borrowed resources
 }
 
 int player_update(Entity* self)
