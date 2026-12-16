@@ -17,7 +17,7 @@
 #define HUD_LINE_HEIGHT      30
 #define HUD_DAY_Y			 10
 
-#define DAY_LENGTH 180.0f //three minutes per round
+#define DAY_LENGTH 150.0f //three minutes per round
 
 typedef struct
 {
@@ -243,6 +243,14 @@ int order_day_over()
 	if (dayTimer <= 0) return 1;
 	return 0;
 }
+
+void order_next_day()
+{
+	dayNumber++;
+	order_new_day();
+}
+
+int order_get_day() { return dayNumber; }
 
 static int recipe_matches_plate(Recipe* recipe, ItemData* plate)
 {

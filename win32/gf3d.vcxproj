@@ -71,6 +71,7 @@
     <ClCompile Include="..\src\menu.c" />
     <ClCompile Include="..\src\order.c" />
     <ClCompile Include="..\src\player.c" />
+    <ClCompile Include="..\src\shop.c" />
     <ClCompile Include="..\src\station.c" />
   </ItemGroup>
   <ItemGroup>
@@ -134,6 +135,7 @@
     <ClInclude Include="..\include\menu.h" />
     <ClInclude Include="..\include\order.h" />
     <ClInclude Include="..\include\player.h" />
+    <ClInclude Include="..\include\shop.h" />
     <ClInclude Include="..\include\station.h" />
     <ClInclude Include="fridge.h" />
     <ClInclude Include="level.h" />

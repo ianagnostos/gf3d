@@ -9,8 +9,8 @@
 #include "station.h"
 #include "draw_3d.h"
 
-#define CAMERA_FOLLOW_DISTANCE 90
-#define CAMERA_HEIGHT 150
+#define CAMERA_FOLLOW_DISTANCE 115
+#define CAMERA_HEIGHT 190
 
 #define ITEM_HELD_HEIGHT 9.0f
 #define ITEM_HELD_FORWARD 0.0f

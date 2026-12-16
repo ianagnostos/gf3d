@@ -8,7 +8,7 @@
 #include "station.h"
 #include "order.h"
 
-#define MAX_STATIONS 44
+#define MAX_STATIONS 64
 
 #define REACH 8.0f
 #define REACH_SLACK 2.0f

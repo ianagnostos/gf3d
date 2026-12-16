@@ -31,6 +31,7 @@
 
 #include "order.h"
 #include "menu.h"
+#include "shop.h"
 
 extern int __DEBUG;
 
@@ -51,8 +52,9 @@ float dt = 0.033f;
 
 void parse_arguments(int argc,char *argv[]);
 void game_frame_delay();
-static void world_start(int playerCount);
+static int world_start(int playerCount);
 static void world_clear();
+static int kitchen_load(const char* filename);
 
 void exitGame()
 {
@@ -65,6 +67,7 @@ int main(int argc,char *argv[])
 
     Level* level;
     MenuResult menuResult; 
+    ShopResult shopResult;
     Uint64 NOW;
     Uint64 LAST = 0;
   
@@ -82,6 +85,7 @@ int main(int argc,char *argv[])
     gfc_input_init("config/input.cfg");
     gf2d_font_init("config/font.cfg");
     menu_init();
+    shop_init();
     gf2d_actor_init(1000);
     draw_3d_init();
     entity_init(1000);
@@ -148,10 +152,23 @@ int main(int argc,char *argv[])
                 if (menuResult == MENU_PLAY)
                 {
                     order_new_game();
-                    world_start(menu_get_player_count());
-                    gameState = PLAYING;
+                    if (world_start(menu_get_player_count()))
+                        gameState = PLAYING;
                 }
             case SHOP:
+                shopResult = shop_update();
+                if (shopResult == SHOP_NEXT_DAY)
+                {
+                    order_next_day();
+                    if (world_start(menu_get_player_count()))
+                        gameState = PLAYING;
+                    else
+                        gameState = MENU;
+                }
+                if (shopResult == SHOP_QUIT)
+                {
+                    gameState = MENU;
+                }
                 break;
         }
         
@@ -168,7 +185,7 @@ int main(int argc,char *argv[])
                 menu_draw();
                 break;
             case SHOP:
-                gf2d_font_draw_line_tag("SHOP", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 10));
+                shop_draw();
                 break;
         }
         gf2d_mouse_draw();
@@ -215,61 +232,84 @@ void game_frame_delay()
     fps = 1000.0/MAX(SDL_GetTicks() - then,0.001);
 }
 
-static void world_start(int playerCount)
+static int world_start(int playerCount)
 {
-    station_spawn("counter", gfc_vector3d(45, -35, 3));
-    station_spawn("stove", gfc_vector3d(35, -35, 3));
-    station_spawn("stove", gfc_vector3d(25, -35, 3));
-    station_spawn("counter", gfc_vector3d(15, -35, 3));
-    station_spawn("counter", gfc_vector3d(5, -35, 3));
-    station_spawn("counter", gfc_vector3d(-5, -35, 3));
-    station_spawn("counter", gfc_vector3d(-15, -35, 3));
-    station_spawn("fryer", gfc_vector3d(-25, -35, 3));
-    station_spawn("fryer", gfc_vector3d(-35, -35, 3));
-    station_spawn("counter", gfc_vector3d(-45, -35, 3));
-
-    station_spawn("patty_crate", gfc_vector3d(55, -15, 3));
-    station_spawn("counter", gfc_vector3d(55, -5, 3));
-    station_spawn("bun_crate", gfc_vector3d(55, 5, 3));
-    station_spawn("counter", gfc_vector3d(55, 15, 3));
-    station_spawn("plate_stack", gfc_vector3d(55, 25, 3));
-
-    station_spawn("potato_crate", gfc_vector3d(-55, -15, 3));
-    station_spawn("counter", gfc_vector3d(-55, -5, 3));
-    station_spawn("tomato_crate", gfc_vector3d(-55, 5, 3));
-    station_spawn("counter", gfc_vector3d(-55, 15, 3));
-    station_spawn("lettuce_crate", gfc_vector3d(-55, 25, 3));
-
-    station_spawn("counter", gfc_vector3d(25, -5, 3));
-    station_spawn("counter", gfc_vector3d(15, -5, 3));
-    station_spawn("sink", gfc_vector3d(0, -5, 3));
-    station_spawn("counter", gfc_vector3d(-15, -5, 3));
-    station_spawn("counter", gfc_vector3d(-25, -5, 3));
-
-    for (int x = -25; x <= 25; x += 10)
-        station_spawn("counter", gfc_vector3d(x, 5, 3));
-
-    station_spawn("counter", gfc_vector3d(25, 15, 3));
-    station_spawn("chopping_board", gfc_vector3d(15, 15, 3));
-    station_spawn("counter", gfc_vector3d(5, 15, 3));
-    station_spawn("counter", gfc_vector3d(-5, 15, 3));
-    station_spawn("chopping_board", gfc_vector3d(-15, 15, 3));
-    station_spawn("counter", gfc_vector3d(-25, 15, 3));
-
-    station_spawn("trash_can", gfc_vector3d(65, 45, 3));
-    station_spawn("trash_can", gfc_vector3d(-65, 45, 3));
-    station_spawn("serving_window", gfc_vector3d(0, 55, 4));
-
+    if (!kitchen_load("levels/kitchen.json"))
+    {
+        world_clear();
+        return 0;
+    }
     player_spawn(gfc_vector3d(15, 35, 4), 1);
     if (playerCount == 2)
         player_spawn(gfc_vector3d(-15, 35, 4), 2);
     slog("world started with %i players", playerCount);
+    return 1;
 }
 
 static void world_clear()
 {
     entity_free_all();
     slog("world cleared");
+}
+
+static int kitchen_load(const char* filename)
+{
+    SJson* json;
+    SJson* list;
+    SJson* entry;
+    GFC_TextLine name;
+    GFC_Vector3D position;
+    int i, count;
+
+    if (!filename) return 0;
+    json = sj_load(filename);
+    if (!json)
+    {
+        slog("kitchen: failed to load %s", filename);
+        return 0;
+    }
+
+    list = sj_object_get_value(json, "stations");
+    if (!list)
+    {
+        slog("kitchen: %s has no stations array", filename);
+        sj_free(json);
+        return 0;
+    }
+
+    count = sj_array_get_count(list);
+    for (i = 0; i < count; i++)
+    {
+        entry = sj_array_get_nth(list, i);
+        if (!entry)
+        {
+            slog("kitchen: entry %i is not valid json", i);
+            sj_free(json);
+            return 0;
+        }
+        if (!sj_object_line_value(entry, "name", name))
+        {
+            slog("kitchen: entry %i has no name", i);
+            sj_free(json);
+            return 0;
+        }
+        if (!sj_object_get_vector3d(entry, "position", &position))
+        {
+            slog("kitchen: entry %i (%s) has no position", i, name);
+            sj_free(json);
+            return 0;
+        }
+        if (!station_spawn(name, position))
+        {
+            slog("kitchen: entry %i (%s) failed to spawn", i, name);
+            sj_free(json);
+            return 0;
+        }
+    }
+
+    sj_free(json);
+    slog("kitchen: spawned %i stations from %s", count, filename);
+    return 1;
 }
 
 /*eol@eof*/

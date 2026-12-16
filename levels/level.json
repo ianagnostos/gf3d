@@ -1,9 +1,11 @@
 {
-	"level":
-	{
-		"sky":"models/sky/sky.model",
-		"terrain":"models/terrain/floor.model",
-		"music":"sounds/music/music.ogg",
-		"bounds":{"m":[-80,-50,-50], "s":[160,100,200]}
+	"level": {
+		"sky": "models/sky/sky.model",
+		"terrain": "models/terrain/floor.model",
+		"music": "sounds/music/music.ogg",
+		"bounds": {
+			"m": [ -100, -60, -50 ],
+			"s": [ 200, 120, 200 ]
+		}
 	}
 }

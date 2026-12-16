@@ -29,5 +29,13 @@ void order_new_game();
 //return 1 if day over, 0 if not
 int order_day_over();
 
+
+//move on to the next day, money is kept
+void order_next_day();
+
+
+//the current day number, starting at 1
+int order_get_day();
+
 #endif
 
