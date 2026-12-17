@@ -20,8 +20,8 @@
 #define POWERUP_HUD_Y           10
 #define POWERUP_HUD_LINE_HEIGHT 35
 
-#define POWERUP_ROLL_EVERY      3.0f   //seconds between spawn rolls
-#define POWERUP_BASE_CHANCE     0.5f   //chance per roll before lucky charm
+#define POWERUP_ROLL_EVERY      30.0f   //seconds between spawn rolls
+#define POWERUP_BASE_CHANCE     0.10f   //chance per roll before lucky charm
 #define POWERUP_COUNT      5
 
 static const char* powerupTypes[POWERUP_COUNT] =
