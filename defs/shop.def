@@ -52,6 +52,15 @@
 			"costIncrease" : 100,
 			"maxLevel" : 2,
 			"value" : 0.4
+		},
+		{
+			"name" : "powerup_chance",
+			"label" : "Powerup Chance",
+			"description" : "+15% chance of powerup"
+			"cost" : 150,
+			"costIncrease" : 100,
+			"maxLevel" : 3,
+			"value" : 0.15
 		}
 	]
 }

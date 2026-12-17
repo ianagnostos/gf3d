@@ -37,6 +37,7 @@ typedef struct StationData_S
 	int         dirtyCount;							//number of dirty plates
 	float       returnDelay;						//seconds before a served plate comes back
 	float       returningPlateTimers[MAX_PLATES];   //countdowns for plates on their way back
+	int         returningPlateClean[MAX_PLATES];	//1 is returning clean, 0 if dirty
 	int         returningPlateCount;
 
 	int (*can_accept)(struct StationData_S* self, Entity *item);
@@ -66,5 +67,8 @@ void station_clear_highlights();
 
 //changes station color if it is targeted
 void station_highlight(StationData* st);
+
+//gets all empty stations and put powerup given on random empty counter
+Entity* station_spawn_powerup(const char* itemName);
 
 #endif

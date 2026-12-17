@@ -147,6 +147,8 @@ int orders_init(const char* recipeDef)
 
 void order_update(float dt)
 {
+	int freeze;
+
 	spawnTimer -= dt;
 	dayTimer -= dt;
 	if (dayTimer < 0) dayTimer = 0;
@@ -156,9 +158,14 @@ void order_update(float dt)
 		spawnTimer = SPAWN_ORDER_EVERY;
 	}
 
+	freeze = 0;
+	if (powerup_get_value("time_stop") > 0) 
+		freeze = 1;
+
 	for (int i = 0; i < MAX_ORDERS; i++)
 	{
 		if (!orders[i].active) continue;
+		if (freeze) continue;
 		orders[i].timeLeft -= dt;
 		if (orders[i].timeLeft <= 0)
 		{
@@ -177,6 +184,7 @@ int order_serve(Entity* plateEnt)
 	Recipe* recipe;
 	int most_urgent_index = -1;
 	int points;
+	float mult;
 
 	//dont waste resources searching if there is nothing to search with
 	if ((!plate) || (!plate->isPlate) || (plate->ingredientCount == 0)) return 0;
@@ -193,6 +201,9 @@ int order_serve(Entity* plateEnt)
 
 	recipe = &recipes[orders[most_urgent_index].recipe];
 	points = recipe->points + (recipe->points * (orders[most_urgent_index].timeLeft / orders[most_urgent_index].patience));
+	mult = powerup_get_value("double_money");
+	if (mult > 0) 
+		points = (int)(points * mult);
 	score += points;
 	sfx_play("ding");
 	slog("served %s: +%i", recipe->name, points);

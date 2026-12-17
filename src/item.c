@@ -1,20 +1,57 @@
 #include "simple_logger.h"
 
 #include "gfc_config_def.h"
+#include "simple_json.h"
+#include "gf2d_font.h"
 
 #include "gfc_config.h"
 #include "item.h"
 #include "player.h"
+#include "station.h"
+#include "upgrades.h"
+#include "sfx.h"
 
 
 #define INGREDIENT_SIZE_ON_PLATE 2.0f
 #define INGREDIENT_HEIGHT_ON_PLATE 1.5f
 
+#define MAX_POWERUPS     8
+#define POWERUP_HUD_X           980
+#define POWERUP_HUD_Y           10
+#define POWERUP_HUD_LINE_HEIGHT 35
+
+#define POWERUP_ROLL_EVERY      3.0f   //seconds between spawn rolls
+#define POWERUP_BASE_CHANCE     0.5f   //chance per roll before lucky charm
+#define POWERUP_COUNT      5
+
+static const char* powerupTypes[POWERUP_COUNT] =
+{
+	"energy_drink", "faster_cutting", "time_stop", "double_money", "to_go"
+};
+
+typedef struct
+{
+	int          active;
+	GFC_TextLine name;          
+	GFC_TextLine label;
+	float        timeLeft;    
+	int          charges;     
+	float        value;         
+	Entity*		 player;        
+}Powerup;
+
+static Powerup actives[MAX_POWERUPS];
+static float   rollTimer = POWERUP_ROLL_EVERY;
 static Model* ingredientModel = NULL;
 
 //plate
 static int plate_can_add(Entity* plate, Entity* ingredient);
 void plate_clear(Entity* plate);
+
+//powerups
+static Powerup* powerup_find(const char* name);
+static Powerup* powerup_free_slot();
+static void powerup_spawn_random();
 
 
 Entity* spawn_item(const char* itemName, GFC_Vector3D position)
@@ -24,7 +61,7 @@ Entity* spawn_item(const char* itemName, GFC_Vector3D position)
 	ItemData* data;
 	GFC_Vector3D scale;
 	const char* str;
-	short int choppable = 0, isPlate = 0, cookable = 0, fryable = 0;
+	short int choppable = 0, isPlate = 0, isPowerup = 0, cookable = 0, fryable = 0;
 
 	if (!itemName) return NULL;
 
@@ -84,6 +121,8 @@ Entity* spawn_item(const char* itemName, GFC_Vector3D position)
 			data->isDirty = 0;
 			self->draw = plate_draw;
 		}
+		sj_get_bool_value(sj_object_get_value(itemdef, "powerup"), &isPowerup);
+		data->isPowerup = isPowerup;
 	}
 	return self;
 }
@@ -213,4 +252,144 @@ int plate_is_dirty(Entity* item)
 {
 	ItemData* data = item_get_data(item);
 	return (data) && (data->isDirty);
+}
+
+//powerups
+void powerup_activate(const char* name, Entity* player)
+{
+	SJson* def;
+	Powerup* power;
+	GFC_TextLine label;
+	float duration = 0, value = 0;
+	int charges = 0;
+
+	if (!name) return;
+	def = gfc_config_def_get_by_name("items", name);
+	if (!def)
+	{
+		slog("no item def named %s", name);
+		return;
+	}
+	sj_object_line_value(def, "label", label);
+	sj_object_get_value_as_float(def, "value", &value);
+	sj_object_get_value_as_float(def, "duration", &duration);
+	sj_object_get_value_as_int(def, "charges", &charges);
+
+	power = powerup_find(name);
+	if (!power)
+	{
+		power = powerup_free_slot();
+		if (!power) return;
+		power->active = 1;
+		gfc_line_cpy(power->name, name);
+		gfc_line_cpy(power->label, label);
+		power->charges = 0;
+	}
+	power->timeLeft = duration;
+	power->charges += charges;
+	power->value = value;
+	power->player = player;
+	sfx_play("pickup");
+	slog("%s active", name);
+}
+
+void powerup_update(float dt)
+{
+	float chance;
+	for (int i = 0; i < MAX_POWERUPS; i++)
+	{
+		if (!actives[i].active) continue;
+		if (actives[i].charges > 0) continue;
+		actives[i].timeLeft -= dt;
+		if (actives[i].timeLeft <= 0)
+		{
+			slog("%s expired", actives[i].name);
+			actives[i].active = 0;
+		}
+	}
+
+	rollTimer -= dt;
+	if (rollTimer > 0) return;
+	rollTimer = POWERUP_ROLL_EVERY;
+	chance = POWERUP_BASE_CHANCE + upgrade_effect("powerup_chance");
+	if (gfc_random() < chance) powerup_spawn_random();
+}
+
+void powerup_draw()
+{
+	GFC_TextLine text;
+	int line = 0;
+
+	for (int i = 0; i < MAX_POWERUPS; i++)
+	{
+		if (!actives[i].active) continue;
+		if (actives[i].charges > 0)
+			gfc_line_sprintf(text, "%s: %i left", actives[i].label, actives[i].charges);
+		else
+			gfc_line_sprintf(text, "%s %is", actives[i].label, (int)ceilf(actives[i].timeLeft));
+		gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(POWERUP_HUD_X, POWERUP_HUD_Y + POWERUP_HUD_LINE_HEIGHT * line));
+		line++;
+	}
+}
+
+void powerup_reset()
+{
+	memset(actives, 0, sizeof(actives));
+	rollTimer = POWERUP_ROLL_EVERY;
+}
+
+float powerup_get_value(const char* name)
+{
+	Powerup* power;
+	if (!name) return 0;
+	power = powerup_find(name);
+	if (!power) return 0;
+	return power->value;
+}
+
+int powerup_use_charge(const char* name)
+{
+	Powerup* power;
+	if (!name) return 0;
+	power = powerup_find(name);
+	if ((!power) || (power->charges <= 0)) return 0;
+
+	power->charges--;
+	if (power->charges <= 0)
+	{
+		slog("%s used up", power->name);
+		power->active = 0;
+	}
+	return 1;
+}
+
+static Powerup* powerup_find(const char* name)
+{
+	for (int i = 0; i < MAX_POWERUPS; i++)
+	{
+		if (!actives[i].active) continue;
+		if (gfc_line_cmp(actives[i].name, name) == 0) 
+			return &actives[i];
+	}
+	return NULL;
+}
+
+static Powerup* powerup_free_slot()
+{
+	for (int i = 0; i < MAX_POWERUPS; i++)
+	{
+		if (!actives[i].active) 
+			return &actives[i];
+	}
+	return NULL;
+}
+
+static void powerup_spawn_random()
+{
+	Entity* item;
+	int pick = gfc_random_int(POWERUP_COUNT);
+
+	item = station_spawn_powerup(powerupTypes[pick]);
+	if (!item) return;       //every counter was full, try again next roll
+	slog("powerup: %s spawned", powerupTypes[pick]);
 }

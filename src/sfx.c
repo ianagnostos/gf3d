@@ -73,13 +73,11 @@ int sfx_init(const char* filename)
         }
         if (!sj_object_line_value(sound, "name", sounds[i].name))
         {
-            slog("entry %i has no name", i);
             sj_free(json);
             return 0;
         }
         if (!sj_object_line_value(sound, "file", file))
         {
-            slog("'%s' has no file", sounds[i].name);
             sj_free(json);
             return 0;
         }
@@ -96,7 +94,6 @@ int sfx_init(const char* filename)
     sound_list = sj_object_get_value(json, "music");
     if (!sound_list)
     {
-        slog("%s has no music array", filename);
         sj_free(json);
         return 0;
     }
@@ -104,7 +101,6 @@ int sfx_init(const char* filename)
     count = sj_array_get_count(sound_list);
     if (count > MAX_MUSIC)
     {
-        slog("%s has %i music tracks, room for %i", filename, count, MAX_MUSIC);
         sj_free(json);
         return 0;
     }
@@ -120,13 +116,11 @@ int sfx_init(const char* filename)
         }
         if (!sj_object_line_value(sound, "name", music[i].name))
         {
-            slog("music entry %i has no name", i);
             sj_free(json);
             return 0;
         }
         if (!sj_object_line_value(sound, "file", file))
         {
-            slog("music '%s' has no file", music[i].name);
             sj_free(json);
             return 0;
         }

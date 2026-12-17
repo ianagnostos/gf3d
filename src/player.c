@@ -8,6 +8,7 @@
 #include "level.h"
 #include "station.h"
 #include "draw_3d.h"
+#include "item.h"
 #include "sfx.h"
 
 #define CAMERA_FOLLOW_DISTANCE 110
@@ -117,6 +118,7 @@ int player_think(Entity* self)
 	GFC_Vector3D floor;
 	PlayerEntityData* data;
 	GFC_Vector3D move = { 0 };
+	float speed, boost;
 
 	if ((!self) || (!self->data)) return 0;
 	data = self->data;
@@ -145,7 +147,10 @@ int player_think(Entity* self)
 		data->facingX = move.x;
 		data->facingY = move.y;
 		self->rotation.z = atan2f(move.y, move.x) + GFC_PI * 0.5f;
-		gfc_vector3d_scale(self->velocity, move, data->speed);
+		speed = data->speed;
+		boost = powerup_get_value("energy_drink");
+		if (boost > 0) speed *= boost;
+		gfc_vector3d_scale(self->velocity, move, speed);
 	}
 
 	

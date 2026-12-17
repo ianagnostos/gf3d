@@ -359,6 +359,33 @@ void station_clear_highlights()
 	}
 }
 
+Entity* station_spawn_powerup(const char* itemName)
+{
+	StationData* empty[MAX_STATIONS];
+	StationData* st;
+	Entity* item;
+	int i, pick, count = 0;
+
+	//get all empty counters 
+	for (i = 0; i < MAX_STATIONS; i++)
+	{
+		if (!stations[i]) continue;
+		if (stations[i]->interact != counter_interact) continue;
+		if (stations[i]->slot) continue;
+		empty[count++] = stations[i];
+	}
+	if (count == 0) return NULL;
+
+	pick = gfc_random_int(count);
+	st = empty[pick];
+
+	item = spawn_item(itemName, st->ent->position);
+	if (!item) return NULL;
+	st->slot = item;
+	item->position = slot_position(st->ent, item);
+	return item;
+}
+
 //general helpers
 static GFC_Vector3D slot_position(Entity* station, Entity *item)
 {
@@ -423,6 +450,16 @@ static int counter_accept(StationData* self, Entity* item)
 static void counter_interact(StationData* self, Entity* player)
 {
 	Entity* held = player_get_holding(player);
+	ItemData* slotData = item_get_data(self->slot);
+
+	//powerups do not get held
+	if ((slotData) && (slotData->isPowerup))
+	{
+		powerup_activate(slotData->name, player);
+		entity_free(self->slot);
+		self->slot = NULL;
+		return;
+	}
 
 	if ((held) && (place_ingredient_on_plate(self, player, held))) return;
 
@@ -573,8 +610,15 @@ static void board_interact(StationData* self, Entity* player)
 static void board_use(StationData* self, Entity* player, float dt)
 {
 	ItemData* data = item_get_data(self->slot);
+	float speed, boost;
+
 	if ((!data) || (!data->choppable) || (data->state != ITEM_RAW)) return;
-	self->progress += dt * (1.0f + upgrade_effect("sharp_knives"));
+
+	speed = 1.0f + upgrade_effect("sharp_knives");
+	boost = powerup_get_value("faster_cutting");
+	if (boost > 0) speed *= boost;
+
+	self->progress += dt * speed;
 	if (self->progress >= self->duration)
 	{
 		data->state = ITEM_CHOPPED;
@@ -767,6 +811,14 @@ static void serving_interact(StationData* self, Entity* player)
 	//if empty hands and there are dirty plates, player picks up dirty plates
 	if (!held)                                 
 	{
+		if (self->cleanCount > 0)
+		{
+			plate = spawn_item("plate", self->ent->position);
+			if (!plate) return;
+			player_set_holding(player, plate);
+			self->cleanCount--;
+			return;
+		}
 		if (self->dirtyCount <= 0) return;
 		plate = spawn_item("plate", self->ent->position);
 		if (!plate) return;
@@ -783,7 +835,11 @@ static void serving_interact(StationData* self, Entity* player)
 		player_set_holding(player, NULL);
 		entity_free(held);
 		if (self->returningPlateCount < MAX_PLATES)
-			self->returningPlateTimers[self->returningPlateCount++] = self->returnDelay;
+		{
+			self->returningPlateClean[self->returningPlateCount] = powerup_use_charge("to_go");
+			self->returningPlateTimers[self->returningPlateCount] = self->returnDelay;
+			self->returningPlateCount++;
+		}
 	}
 }
 
@@ -799,26 +855,32 @@ static void serving_setup(StationData* st, SJson* def)
 static void serving_tick(StationData* self, float dt)
 {
 	int i = 0;
+	int last;
 	while (i < self->returningPlateCount) //while there are plates missing
 	{
 		self->returningPlateTimers[i] -= dt;
 		if (self->returningPlateTimers[i] <= 0)
 		{
-			self->dirtyCount++;
-			self->returningPlateTimers[i] = self->returningPlateTimers[self->returningPlateCount - 1];   //fill the gap with the last one
-			self->returningPlateCount--;										
+			if (self->returningPlateClean[i]) self->cleanCount++;
+			else self->dirtyCount++;
+
+			//fill the gap with the last one, both arrays move together
+			last = self->returningPlateCount - 1;
+			self->returningPlateTimers[i] = self->returningPlateTimers[last];
+			self->returningPlateClean[i] = self->returningPlateClean[last];
+			self->returningPlateCount--;
 		}
 		else
-		{
 			i++;
-		}
+
 	}
 }
 
 static void serving_draw(StationData* self)
 {
-	//dirty plates waiting at the window
-	draw_slabs(self->ent, self->dirtyCount, 0, -3, 4, DIRTY_PLATE_COLOR);
+	//clean and dirty plates on different sides
+	draw_slabs(self->ent, self->dirtyCount, -4, -3, 4, DIRTY_PLATE_COLOR);
+	draw_slabs(self->ent, self->cleanCount, 4, -3, 4, GFC_COLOR_WHITE);
 }
 
 //trash

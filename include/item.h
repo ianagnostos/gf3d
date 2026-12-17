@@ -11,6 +11,9 @@ typedef struct
 {
 	GFC_TextLine	name;
 
+	//powerupos
+	int isPowerup;
+
 	//ingredients
 	ItemState		state;
 	int				choppable;
@@ -65,5 +68,24 @@ void plate_make_dirty(Entity* plate);
 
 //returns 1 if dirty plate, 0 if not
 int plate_is_dirty(Entity* item);
+
+//powerups
+//start or refresh a powerup's effect
+void powerup_activate(const char* name, Entity* player);
+
+//count down active effects
+void powerup_update(float dt);
+
+//draw a line for each active effect in the top left
+void powerup_hud_draw();
+
+//end every effect, call whenever the kitchen is cleared
+void powerup_reset();
+
+//get strength of an active powerup, 0 if inactive
+float powerup_get_value(const char* name);
+
+//uses one charge of powerup, returns 1 if a charge was used, 0 if it isnt active
+int powerup_use_charge(const char* name);
 
 #endif

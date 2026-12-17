@@ -161,6 +161,7 @@ int main(int argc,char *argv[])
                 entity_system_update();
                 entity_system_think();
                 order_update(dt);
+                powerup_update(dt);
                 if (order_day_over())
                 {
                     world_clear();
@@ -204,6 +205,7 @@ int main(int argc,char *argv[])
                 level_draw(level);
                 entity_system_draw();
                 order_draw();
+                powerup_draw();
                 break;
             case MENU:
                 menu_draw();
@@ -268,12 +270,18 @@ static int world_start(int playerCount)
     if (playerCount == 2)
         player_spawn(gfc_vector3d(-15, 35, 4), 2);
     slog("world started with %i players", playerCount);
+    station_spawn_powerup("energy_drink");
+    station_spawn_powerup("double_money");
+    station_spawn_powerup("faster_cutting");
+    station_spawn_powerup("time_stop");
+    station_spawn_powerup("to_go");
     return 1;
 }
 
 static void world_clear()
 {
     entity_free_all();
+    powerup_reset();
     slog("world cleared");
 }
 
