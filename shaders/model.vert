@@ -7,6 +7,12 @@ layout(binding = 0) uniform UniformBufferObject
     mat4    view;
     mat4    proj;
     vec4    color;
+    vec4    ambient;
+    vec4    lightPos[8];
+    vec4    lightColor[8];
+    float   lightCount;
+    vec3    padding;
+    vec3    padding2;
 } ubo;
 
 out gl_PerVertex
@@ -21,12 +27,16 @@ layout(location = 2) in vec2 inUV;
 layout(location = 0) out vec2 outUV;
 layout(location = 1) out vec4 outNormal;
 layout(location = 2) out vec4 outColorMod;
+layout(location = 3) out vec3 FragPos;
 
 
 void main()
 {
-    outUV = inUV;
-    outNormal = vec4(inNormal,0);
     outColorMod = ubo.color;
+    outUV = inUV;
     gl_Position = ubo.proj * ubo.view * ubo.model * vec4(inPosition,1.0);
+
+    FragPos = vec3(ubo.model * vec4(inPosition, 1.0));
+
+    outNormal = vec4(normalize(mat3(transpose(inverse(ubo.model))) * inNormal), 0.0);
 }

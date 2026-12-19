@@ -80,4 +80,7 @@ Entity* station_spawn_powerup(const char* itemName);
 //find random table with no order, NULL if no table available
 StationData* station_find_free_table();
 
+//Handles lights for all stations
+void station_lights();
+
 #endif

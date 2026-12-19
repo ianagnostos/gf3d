@@ -103,6 +103,7 @@ static void table_setup(StationData* st, SJson* def);
 static void table_draw(StationData* self);
 static int  table_accept(StationData* self, Entity* item);
 static void table_tick(StationData* self, float dt);
+static GFC_Color table_patience_color(float patience);
 
 static const StationType station_types[] =
 {
@@ -412,6 +413,49 @@ StationData* station_find_free_table()
 
 	table = gfc_random_int(count);
 	return open[table];
+}
+
+void station_lights()
+{
+	StationData* st;
+	GFC_Vector3D above;
+	ItemData* item;
+	float patience;
+
+	for (int i = 0; i < MAX_STATIONS; i++)
+	{
+		st = stations[i];
+		if (!st) continue;
+		above = gfc_vector3d(st->ent->position.x, st->ent->position.y, st->ent->position.z + 14);
+		item = item_get_data(st->slot);
+
+		if (st->interact == stove_interact)
+		{
+			if ((item) && (item->state != ITEM_BURNT))
+			{
+				gf3d_add_point_light(above, 20, gfc_color(1.0f, 0.55f, 0.2f, 1), 0.6f);
+				continue;
+			}
+
+		}
+
+		if (st->interact == fryer_interact)
+		{
+			if (fryer_is_cooking(st))
+			{
+				gf3d_add_point_light(above, 20, gfc_color(1.0f, 0.55f, 0.2f, 1), 0.6f);
+				continue;
+			}
+		}
+
+		if (st->interact == table_interact)
+		{
+			patience = order_get_patience_percent(st->orderIndex);
+			if (patience < 0) continue;
+			gf3d_add_point_light(above, 2, table_patience_color(patience), 0.25f);
+			continue;
+		}
+	}
 }
 
 //general helpers
@@ -1026,12 +1070,7 @@ static void table_draw(StationData* self)
 
 	if (patience < 0) return;
 
-	if (patience >= 0.5f)
-		barColor = GFC_COLOR_GREEN;
-	else if (patience >= 0.25f)
-		barColor = GFC_COLOR_YELLOW;
-	else
-		barColor = GFC_COLOR_RED;
+	barColor = table_patience_color(patience);
 
 	//background black bar
 	draw_cube(
@@ -1042,6 +1081,13 @@ static void table_draw(StationData* self)
 	draw_cube(
 		gfc_vector3d(x + barWidth * 0.5f - (barWidth * patience) * 0.5f + 0.1f, y, barZ + 0.5f),
 		gfc_vector3d(barWidth * patience, BAR_SIZE + BAR_Y_INC, BAR_SIZE + BAR_Z_INC), barColor);  
+}
+
+static GFC_Color table_patience_color(float patience)
+{
+	if (patience >= 0.5f) return GFC_COLOR_GREEN;
+	if (patience >= 0.25f) return GFC_COLOR_YELLOW;
+	return GFC_COLOR_RED;
 }
 
 static int table_accept(StationData* self, Entity* item)

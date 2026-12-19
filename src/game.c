@@ -58,6 +58,7 @@ static int world_start(int playerCount);
 static void world_clear();
 static int kitchen_load(const char* filename);
 static void update_music();
+static void update_lights();
 
 void exitGame()
 {
@@ -202,7 +203,9 @@ int main(int argc,char *argv[])
         {
             case PLAYING:
                 slog_sync();
+                update_lights();
                 level_draw(level);
+                station_lights();
                 entity_system_draw();
                 order_draw();
                 powerup_hud_draw();
@@ -266,10 +269,11 @@ static int world_start(int playerCount)
         world_clear();
         return 0;
     }
-    player_spawn(gfc_vector3d(15, 35, 4), 1);
+    player_spawn(gfc_vector3d(35, 35, 4), 1);
     if (playerCount == 2)
-        player_spawn(gfc_vector3d(-15, 35, 4), 2);
+        player_spawn(gfc_vector3d(25, 35, 4), 2);
     slog("world started with %i players", playerCount);
+
     station_spawn_powerup("energy_drink");
     //station_spawn_powerup("double_money");
     //station_spawn_powerup("faster_cutting");
@@ -353,6 +357,14 @@ static void update_music()
     if (gameState == MENU) sfx_music_play("menu");
     if (gameState == PLAYING) sfx_music_play("kitchen");
     if (gameState == SHOP) sfx_music_play("menu");
+}
+
+static void update_lights()
+{
+    gf3d_light_clear();
+    gf3d_add_point_light(gfc_vector3d(30, 0, 30), 120, GFC_COLOR_GREY, 1.25f);
+    gf3d_add_point_light(gfc_vector3d(-50, 0, 20), 70, GFC_COLOR_LIGHTYELLOW, 1.0f);
+    station_lights();
 }
 
 /*eol@eof*/

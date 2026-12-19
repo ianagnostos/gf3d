@@ -23,6 +23,11 @@ typedef struct
 
 static ModelManager model_manager = { 0 };
 
+static GFC_Vector4D lightPosition[MAX_LIGHTS];
+static GFC_Vector4D lightColor[MAX_LIGHTS];
+static int lightCount = 0;
+static float ambientLight = 0.65f;
+
 void model_close();
 void model_delete(Model* model);
 
@@ -267,16 +272,25 @@ ModelUBO gf3d_model_get_ubo(
     memcpy(ubo.proj, proj, sizeof(GFC_Matrix4));
 
     ubo.color = gfc_color_to_vector4f(colorMod);
+    memcpy(ubo.lightPosition, lightPosition, sizeof(lightPosition));
+    memcpy(ubo.lightColor, lightColor, sizeof(lightColor));
+    ubo.lightCount = lightCount;
 
-    /*
-    gfc_matrix4_slog(ubo.model);
-    slog("/n");
-    gfc_matrix4_slog(ubo.view);
-    slog("/n");
-    gfc_matrix4_slog(ubo.proj);
-    slog("/n");
-    */
     return ubo;
+}
+
+void gf3d_add_point_light(GFC_Vector3D position, float radius, GFC_Color color, float brightness)
+{
+    if (lightCount >= MAX_LIGHTS) return;
+    lightPosition[lightCount] = gfc_vector4d(position.x, position.y, position.z, radius);
+    lightColor[lightCount] = gfc_color_to_vector4f(color);
+    lightColor[lightCount].w = brightness;
+    lightCount++;
+}
+
+void gf3d_light_clear()
+{
+    lightCount = 0;
 }
 
 void gf3d_model_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colorMod)
