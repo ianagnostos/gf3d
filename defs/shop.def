@@ -18,6 +18,14 @@
 			"value" : 1.0
 		},
 		{
+			"name" : "extra_board",
+			"label" : "Extra Cutting Board",
+			"description" : "A second cutting board next to the first",
+			"cost" : 200,
+			"maxLevel" : 1,
+			"value" : 1.0
+		},
+		{
 			"name" : "more_plates",
 			"label" : "More Plates",
 			"description" : "+1 plates in the plate stack",
@@ -29,29 +37,29 @@
 		{
 			"name" : "sharper_knives",
 			"label" : "Sharper Knives",
-			"description" : "Chopping is 40% faster",
-			"cost" : 120,
-			"costIncrease" : 80,
+			"description" : "Chopping is 50% faster",
+			"cost" : 150,
+			"costIncrease" : 100,
 			"maxLevel" : 3,
-			"value" : 0.4
+			"value" : 0.5
 		},
 		{
 			"name" : "comfier_chairs",
 			"label" : "Comfier Chairs",
-			"description" : "Customers wait 40% longer",
-			"cost" : 120,
-			"costIncrease" : 80,
+			"description" : "Customers wait 50% longer",
+			"cost" : 150,
+			"costIncrease" : 100,
 			"maxLevel" : 3,
-			"value" : 0.4
+			"value" : 0.5
 		},
 		{
 			"name" : "stronger_burners",
 			"label" : "Stronger Burners",
-			"description" : "Stoves cook 40% faster",
+			"description" : "Stoves cook 50% faster",
 			"cost" : 150,
 			"costIncrease" : 100,
 			"maxLevel" : 2,
-			"value" : 0.4
+			"value" : 0.5
 		},
 		{
 			"name" : "powerup_chance",

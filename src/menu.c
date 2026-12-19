@@ -29,13 +29,13 @@ static void menu_set_player_label();
 void menu_init()
 {
     gfc_line_cpy(buttons[PLAY].label, "Play");
-    buttons[PLAY].box = gfc_rect(412, 300, 200, 40);
+    buttons[PLAY].box = gfc_rect(540, 300, 200, 40);
 
     menu_set_player_label();
-    buttons[PLAYERS].box = gfc_rect(412, 360, 200, 40);
+    buttons[PLAYERS].box = gfc_rect(540, 360, 200, 40);
 
     gfc_line_cpy(buttons[QUIT].label, "Quit");
-    buttons[QUIT].box = gfc_rect(412, 420, 200, 40);
+    buttons[QUIT].box = gfc_rect(540, 420, 200, 40);
 }
 
 static void menu_set_player_label()
@@ -49,7 +49,7 @@ void menu_draw()
     GFC_Vector2D pos;
     GFC_Color color;
 
-    gf2d_font_draw_line_tag("COOKED UP", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(412, 200));
+    gf2d_font_draw_line_tag("COOKED UP", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(500, 200));
 
     for (i = 0; i < COUNT; i++)
     {

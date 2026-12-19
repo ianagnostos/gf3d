@@ -2,132 +2,109 @@
     "stations": [
         {
             "name": "counter",
-            "position": [ 95, -55, 3 ]
+            "position": [ 75, -45, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 85, -55, 3 ]
+            "position": [ 65, -45, 3 ]
         },
         {
             "name": "stove",
-            "position": [ 75, -55, 3 ]
+            "position": [ 55, -45, 3 ]
         },
         {
             "name": "stove",
-            "position": [ 65, -55, 3 ],
+            "position": [ 45, -45, 3 ],
             "unlock": "extra_stove"
         },
         {
             "name": "counter",
-            "position": [ 55, -55, 3 ]
+            "position": [ 35, -45, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 25, -45, 3 ]
         },
         {
             "name": "fryer",
-            "position": [ 45, -55, 3 ]
+            "position": [ 15, -45, 3 ]
         },
         {
             "name": "fryer",
-            "position": [ 35, -55, 3 ],
+            "position": [ 5, -45, 3 ],
             "unlock": "extra_fryer"
         },
         {
             "name": "counter",
-            "position": [ 25, -55, 3 ]
+            "position": [ -5, -45, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 15, -55, 3 ]
-        },
-
-        {
-            "name": "tomato_crate",
-            "position": [ 95, -45, 3 ]
+            "position": [ -15, -45, 3 ]
         },
         {
-            "name": "lettuce_crate",
-            "position": [ 95, -35, 3 ]
+            "name": "counter",
+            "position": [ -15, -35, 3 ]
         },
         {
-            "name": "potato_crate",
-            "position": [ 95, -25, 3 ]
+            "name": "counter",
+            "position": [ 75, -35, 3 ]
         },
         {
             "name": "patty_crate",
-            "position": [ 95, -15, 3 ]
+            "position": [ 75, -25, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 75, -15, 3 ]
         },
         {
             "name": "bun_crate",
-            "position": [ 95, -5, 3 ]
+            "position": [ 75, -5, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 75, 5, 3 ]
         },
         {
             "name": "plate_stack",
-            "position": [ 95, 5, 3 ]
+            "position": [ 75, 15, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 95, 15, 3 ]
-        },
-        {
-            "name": "counter",
-            "position": [ 95, 25, 3 ]
+            "position": [ 75, 25, 3 ]
         },
         {
             "name": "trash_can",
-            "position": [ 95, 55, 3 ]
-        },
-
-        {
-            "name": "counter",
-            "position": [ 65, -5, 3 ]
-        },
-        {
-            "name": "chopping_board",
-            "position": [ 55, -5, 3 ]
+            "position": [ 75, 35, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 45, -5, 3 ]
+            "position": [ 75, 45, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 35, -5, 3 ]
+            "position": [ 65, 45, 3 ]
+        },
+        {
+            "name": "tomato_crate",
+            "position": [ 55, 45, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 65, 5, 3 ]
+            "position": [ 45, 45, 3 ]
         },
         {
-            "name": "sink",
-            "position": [ 50, 5, 3 ]
-        },
-        {
-            "name": "counter",
-            "position": [ 35, 5, 3 ]
-        },
-
-        {
-            "name": "counter",
-            "position": [ 5, -55, 3 ]
+            "name": "lettuce_crate",
+            "position": [ 35, 45, 3 ]
         },
         {
             "name": "counter",
-            "position": [ 5, -45, 3 ]
+            "position": [ 25, 45, 3 ]
         },
         {
-            "name": "counter",
-            "position": [ 5, -35, 3 ]
-        },
-        {
-            "name": "counter",
-            "position": [ 5, -5, 3 ]
-        },
-        {
-            "name": "counter",
-            "position": [ 5, 5, 3 ]
-        },
-        {
-            "name": "counter",
-            "position": [ 5, 35, 3 ]
+            "name": "potato_crate",
+            "position": [ 15, 45, 3 ]
         },
         {
             "name": "counter",
@@ -135,12 +112,68 @@
         },
         {
             "name": "counter",
-            "position": [ 5, 55, 3 ]
+            "position": [ -5, 45, 3 ]
         },
-
         {
-            "name": "serving_window",
-            "position": [ -50, 65, 4 ]
+            "name": "counter",
+            "position": [ -15, 45, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ -15, 35, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ -15, 5, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ -15, -5, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 45, -5, 3 ]
+        },
+        {
+            "name": "chopping_board",
+            "position": [ 35, -5, 3 ]
+        },
+        {
+            "name": "chopping_board",
+            "position": [ 25, -5, 3 ],
+            "unlock": "extra_board"
+        },
+        {
+            "name": "counter",
+            "position": [ 15, -5, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 45, 5, 3 ]
+        },
+        {
+            "name": "sink",
+            "position": [ 30, 5, 3 ]
+        },
+        {
+            "name": "counter",
+            "position": [ 15, 5, 3 ]
+        },
+        {
+            "name": "table",
+            "position": [ -65, -35, 3 ]
+        },
+        {
+            "name": "table",
+            "position": [ -65, -15, 3 ]
+        },
+        {
+            "name": "table",
+            "position": [ -65, 5, 3 ]
+        },
+        {
+            "name": "table",
+            "position": [ -65, 25, 3 ]
         }
     ]
 }

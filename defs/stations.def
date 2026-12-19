@@ -120,6 +120,15 @@
 			"scale" : [10, 10, 6] ,
 			"bounds" : { "m": [-5, -5, -3] , "s" : [10, 10, 6] },
 			"color" : [40, 40, 40, 255]
+		},
+		{
+			"name":"table",
+			"mode" : "table",
+			"model" : "models/primitives/cube.model",
+			"returnDelay" : 5.0,
+			"scale" : [10, 10, 6] ,
+			"bounds" : { "m": [-5, -5, -3] , "s" : [10, 10, 6] },
+			"color" : [140, 90, 60, 255]
 		}
 	]
 }

@@ -11,8 +11,8 @@
 #include "item.h"
 #include "sfx.h"
 
-#define CAMERA_FOLLOW_DISTANCE 110
-#define CAMERA_HEIGHT 185
+#define CAMERA_FOLLOW_DISTANCE 100
+#define CAMERA_HEIGHT 160
 
 #define ITEM_HELD_HEIGHT 9.0f
 #define ITEM_HELD_FORWARD 0.0f

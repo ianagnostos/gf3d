@@ -1,0 +1,7 @@
+{
+	"model":
+	{
+		"obj":"models/primitives/plane.obj",
+		"texture":"images/table2.png"
+	}
+}

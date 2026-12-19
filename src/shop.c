@@ -23,8 +23,8 @@ enum
     COUNT
 };
 
-#define ROW_X       200
-#define ROW_Y       260
+#define ROW_X       400
+#define ROW_Y       200
 #define ROW_SPACING 45
 #define ROW_W       700
 #define ROW_H       40
@@ -39,10 +39,10 @@ static void shop_buy(int index);
 void shop_init()
 {
     gfc_line_cpy(buttons[NEXT_DAY].label, "Start next day");
-    buttons[NEXT_DAY].box = gfc_rect(380, 600, 300, 40);
+    buttons[NEXT_DAY].box = gfc_rect(520, 600, 300, 40);
 
     gfc_line_cpy(buttons[QUIT].label, "Quit to menu");
-    buttons[QUIT].box = gfc_rect(380, 660, 300, 40);
+    buttons[QUIT].box = gfc_rect(520, 650, 300, 40);
 }
 
 ShopResult shop_update()
@@ -70,10 +70,10 @@ void shop_draw()
     int i;
 
     gfc_line_sprintf(text, "Day %i complete", order_get_day());
-    gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(380, 150));
+    gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(380, 80));
 
     gfc_line_sprintf(text, "Money: $%i", order_get_score());
-    gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(380, 200));
+    gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(380, 130));
 
     for (i = 0; i < upgrade_def_count(); i++)
     {
@@ -155,5 +155,5 @@ static void shop_buy(int index)
     if (!order_spend(cost)) return;
 
     upgrade_add(data->name);
-    slog("shop: bought %s for $%i", data->label, cost);
+    slog("Shop: bought %s for $%i", data->label, cost);
 }

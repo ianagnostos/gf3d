@@ -114,12 +114,6 @@ void entity_draw(Entity* self)
 		self->rotation,
 		self->scale);
 	gf3d_model_queue_render(self->model, self->mat, self->color);
-
-	/*
-	debug = self->bounds;
-	gfc_vector3d_add(debug, self->bounds, self->position);
-	draw_3d_cube(debug);
-	*/
 }
 
 void entity_system_draw()

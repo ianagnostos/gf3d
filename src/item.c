@@ -315,7 +315,7 @@ void powerup_update(float dt)
 	if (gfc_random() < chance) powerup_spawn_random();
 }
 
-void powerup_draw()
+void powerup_hud_draw()
 {
 	GFC_TextLine text;
 	int line = 0;

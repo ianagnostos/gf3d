@@ -4,6 +4,7 @@
 #include "gfc_config.h"
 #include "item.h"
 #include "order.h"
+#include "station.h"
 #include "upgrades.h"
 #include "sfx.h"
 
@@ -40,6 +41,7 @@ typedef struct
 	int   recipe;			//index into recipes[]
 	float timeLeft;			//number of seconds before order expires
 	float patience;			//full wait time for this order with upgrades
+	StationData* table;		//table order is at
 } Order;
 
 static Recipe recipes[MAX_RECIPES];				//"menu" loads values from def and store in here, doesnt change
@@ -54,7 +56,9 @@ static int    dayNumber = 1;
 static ItemState string_to_state(const char* s);						//convert def file value to ENUM
 static int  order_abort(SJson* json);									//called after failed load
 static int  recipe_matches_plate(Recipe* recipe, ItemData* plate);		//checks to see if recipe matches plate data
-static void order_spawn();												// if inactive order slot -> sets order to active, chooses random recipe, and starts timer
+static int order_spawn();												//spawns order at free table ret 1, ret 0 if no table free
+static void order_complete(int index);											//gives player score for order
+static void order_leave_table(int index);								//unlink table from order and order from table
 
 int orders_init(const char* recipeDef)
 {
@@ -154,8 +158,10 @@ void order_update(float dt)
 	if (dayTimer < 0) dayTimer = 0;
 	if (spawnTimer <= 0)
 	{
-		order_spawn();
-		spawnTimer = SPAWN_ORDER_EVERY;
+		if (order_spawn()) 
+			spawnTimer = SPAWN_ORDER_EVERY;
+		else
+			spawnTimer = 5.0f; //if all tables full, retry every 5 seconds
 	}
 
 	freeze = 0;
@@ -171,6 +177,7 @@ void order_update(float dt)
 		{
 			slog("order expired: %s", recipes[orders[i].recipe].name);
 			sfx_play("expire");
+			order_leave_table(i);
 			orders[i].active = 0;
 			score -= ORDER_EXPIRE_PENALTY;
 			if (score < 0) score = 0; //no negative scores
@@ -181,10 +188,7 @@ void order_update(float dt)
 int order_serve(Entity* plateEnt)
 {
 	ItemData* plate = item_get_data(plateEnt);
-	Recipe* recipe;
 	int most_urgent_index = -1;
-	int points;
-	float mult;
 
 	//dont waste resources searching if there is nothing to search with
 	if ((!plate) || (!plate->isPlate) || (plate->ingredientCount == 0)) return 0;
@@ -199,16 +203,20 @@ int order_serve(Entity* plateEnt)
 	}
 	if (most_urgent_index < 0) return 0; //if index is still -1 that means nothing was found
 
-	recipe = &recipes[orders[most_urgent_index].recipe];
-	points = recipe->points + (recipe->points * (orders[most_urgent_index].timeLeft / orders[most_urgent_index].patience));
-	mult = powerup_get_value("double_money");
-	if (mult > 0) 
-		points = (int)(points * mult);
-	score += points;
-	sfx_play("ding");
-	slog("served %s: +%i", recipe->name, points);
+	order_complete(most_urgent_index);
+	return 1;
+}
 
-	orders[most_urgent_index].active = 0;
+int order_serve_at(int index, Entity* plateEnt)
+{
+	ItemData* plate = item_get_data(plateEnt);
+
+	if ((index < 0) || (index >= MAX_ORDERS)) return 0;
+	if (!orders[index].active) return 0;
+	if ((!plate) || (!plate->isPlate) || (plate->ingredientCount == 0)) return 0;
+	if (!recipe_matches_plate(&recipes[orders[index].recipe], plate)) return 0;
+
+	order_complete(index);
 	return 1;
 }
 
@@ -232,7 +240,7 @@ void order_draw()
 	for (i = 0; i < MAX_ORDERS; i++)
 	{
 		if (!orders[i].active) continue;
-		gfc_line_sprintf(text, "%s  %.0fs", recipes[orders[i].recipe].name, orders[i].timeLeft);
+		gfc_line_sprintf(text, "Table %i %s  %.0fs", orders[i].table->tableNumber, recipes[orders[i].recipe].name, orders[i].timeLeft);
 		gf2d_font_draw_line_tag(text, FT_H1, GFC_COLOR_WHITE, gfc_vector2d(HUD_X, HUD_ORDERS_Y + HUD_LINE_HEIGHT * line));
 		line++;
 	}
@@ -267,6 +275,14 @@ void order_next_day()
 }
 
 int order_get_day() { return dayNumber; }
+
+float order_get_patience_percent(int index)
+{
+	if ((index < 0) || (index >= MAX_ORDERS)) return -1;
+	if (!orders[index].active) return -1;
+	if (orders[index].patience <= 0) return 0;
+	return orders[index].timeLeft / orders[index].patience;
+}
 
 int order_spend(int amount)
 {
@@ -318,17 +334,49 @@ static int order_abort(SJson* json)
 	return 0;
 }
 
-static void order_spawn()
+static int order_spawn()
 {
+	StationData* table;
 	for (int i = 0; i < MAX_ORDERS; i++)
 	{
 		if (orders[i].active) continue;
+		table = station_find_free_table();
+		if (!table) return 0; //all tables busy
 		orders[i].active = 1;
 		orders[i].recipe = gfc_random_int(recipeCount);
 		orders[i].patience = recipes[orders[i].recipe].patience * (1.0f + upgrade_effect("comfy_chairs"));
 		orders[i].timeLeft = orders[i].patience;
-		return;
+		orders[i].table = table;
+		table->orderIndex = i;
+		return 1;
 	}
+	return 0;
+}
+
+static void order_leave_table(int index)
+{
+	if (orders[index].table) 
+		orders[index].table->orderIndex = -1;
+	orders[index].table = NULL;
+}
+
+static void order_complete(int index)
+{
+	Recipe* recipe = &recipes[orders[index].recipe];
+	int points;
+	float mult;
+
+	points = recipe->points + (recipe->points * (orders[index].timeLeft / orders[index].patience));
+	mult = powerup_get_value("double_money");
+	if (mult > 0) 
+		points = (int)(points * mult);
+
+	score += points;
+	sfx_play("ding");
+	slog("served %s: +%i", recipe->name, points);
+
+	order_leave_table(index);
+	orders[index].active = 0;
 }
 
 

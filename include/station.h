@@ -15,6 +15,13 @@ typedef struct StationData_S
 	float progress;			//work done so far (time)
 	float duration;			//amount of work that needs to be done (time)
 
+	//table
+	int tableNumber;
+	Model* numberModel;
+	int orderIndex;	
+	float returnTimer;
+	float  returnDelay;
+
 	//stove
 	float burn;				//seconds since cooked 
 	float burnDuration;     //seconds till burnt
@@ -35,7 +42,6 @@ typedef struct StationData_S
 
 	//serving window
 	int         dirtyCount;							//number of dirty plates
-	float       returnDelay;						//seconds before a served plate comes back
 	float       returningPlateTimers[MAX_PLATES];   //countdowns for plates on their way back
 	int         returningPlateClean[MAX_PLATES];	//1 is returning clean, 0 if dirty
 	int         returningPlateCount;
@@ -70,5 +76,8 @@ void station_highlight(StationData* st);
 
 //gets all empty stations and put powerup given on random empty counter
 Entity* station_spawn_powerup(const char* itemName);
+
+//find random table with no order, NULL if no table available
+StationData* station_find_free_table();
 
 #endif

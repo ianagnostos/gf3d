@@ -7,7 +7,7 @@
 #include "order.h"
 #include "upgrades.h"
 
-#define MAX_STATIONS 64
+#define MAX_STATIONS 128
 
 #define REACH 8.0f
 #define REACH_SLACK 2.0f
@@ -97,16 +97,24 @@ static int  trash_accept(StationData* self, Entity* item);
 static void trash_interact(StationData* self, Entity* player);
 static void trash_setup(StationData* st, SJson* def);
 
+//table
+static void table_interact(StationData* self, Entity* player);
+static void table_setup(StationData* st, SJson* def);
+static void table_draw(StationData* self);
+static int  table_accept(StationData* self, Entity* item);
+static void table_tick(StationData* self, float dt);
+
 static const StationType station_types[] =
 {
 	{ "counter",  counter_setup },
 	{ "crate",    crate_setup },
 	{ "chopping", board_setup },
 	{ "serving",  serving_setup },
-	{ "cooking",    stove_setup },
+	{ "cooking",  stove_setup },
 	{ "trash",    trash_setup },
-	{ "cleaning",     sink_setup },
-	{ "frying",    fryer_setup },
+	{ "cleaning", sink_setup },
+	{ "frying",   fryer_setup },
+	{ "table",	  table_setup }
 };
 
 
@@ -193,6 +201,7 @@ void station_free(Entity* ent)
 	data = (StationData*)ent->data;
 	for (i = 0; i < MAX_STATIONS; i++)
 		if (stations[i] == data) stations[i] = NULL;
+	if (data->numberModel) model_free(data->numberModel);
 	free(data);
 	ent->data = NULL;
 }
@@ -384,6 +393,25 @@ Entity* station_spawn_powerup(const char* itemName)
 	st->slot = item;
 	item->position = slot_position(st->ent, item);
 	return item;
+}
+
+StationData* station_find_free_table()
+{
+	StationData* open[MAX_STATIONS];
+	int i, table, count = 0;
+
+	for (i = 0; i < MAX_STATIONS; i++)
+	{
+		if (!stations[i]) continue;
+		if (stations[i]->interact != table_interact) continue;
+		if (stations[i]->orderIndex >= 0) continue;
+		if (stations[i]->slot) continue;
+		open[count++] = stations[i];
+	}
+	if (count == 0) return NULL;
+
+	table = gfc_random_int(count);
+	return open[table];
 }
 
 //general helpers
@@ -907,4 +935,137 @@ static void trash_setup(StationData* st, SJson* def)
 {
 	st->interact = trash_interact;
 	st->can_accept = trash_accept;
+}
+
+//table
+static void table_interact(StationData* self, Entity* player)
+{
+	Entity* held = player_get_holding(player);
+	ItemData* plate;
+	
+	//empty hands
+	if (!held)
+	{
+		plate = item_get_data(self->slot);
+		if (!plate) return;
+		if (plate->ingredientCount > 0) return; //still "eating"
+		player_set_holding(player, self->slot);
+		self->slot = NULL;
+		self->progress = 0;
+		return;
+	}
+
+	if (!self->can_accept(self, held)) return; 
+
+	player_set_holding(player, NULL);
+	self->slot = held;
+	held->position = slot_position(self->ent, held);
+}
+
+static void table_setup(StationData* st, SJson* def)
+{
+	int count = 0;
+
+	//go through all stations, find # tables already, set tableNumber to this count + 1
+	for (int i = 0; i < MAX_STATIONS; i++)
+	{
+		if (!stations[i]) continue;
+		if (stations[i]->interact == table_interact) count++;
+	}
+	st->tableNumber = count + 1;
+	st->orderIndex = -1;
+
+	if (st->tableNumber == 1)
+		st->numberModel = model_load("models/objects/table1.model");
+	else if (st->tableNumber == 2)
+		st->numberModel = model_load("models/objects/table2.model");
+	else if (st->tableNumber == 3)
+		st->numberModel = model_load("models/objects/table3.model");
+	else if (st->tableNumber == 4)
+		st->numberModel = model_load("models/objects/table4.model");
+	else
+		slog("invalid table number");
+
+	if (!st->numberModel)
+		slog("no table number model set");
+
+	st->interact = table_interact;
+	st->can_accept = table_accept;
+	st->draw = table_draw;
+	st->tick = table_tick;
+	sj_get_float_value(sj_object_get_value(def, "returnDelay"), &st->returnDelay);
+}
+
+static void table_draw(StationData* self)
+{
+	GFC_Matrix4 mat;
+	GFC_Color barColor;
+	Entity* ent = self->ent;
+	float x, y, z, patience, barWidth, barX, barY, barZ;
+
+	if (!self->numberModel) return;
+
+	barWidth = ent->bounds.w;
+	x = ent->position.x + ent->bounds.x + (ent->bounds.w * 0.5f);
+	y = ent->position.y + ent->bounds.y + (ent->bounds.h * 0.5f);
+	z = ent->position.z + ent->bounds.z + ent->bounds.d;
+	barZ = z + BAR_HEIGHT;
+
+	//table number 
+	if(self->numberModel)
+	{ 
+		gfc_matrix4_from_vectors(mat,
+			gfc_vector3d(x + 3.0f, y - 3.0f, z + 0.05f),
+			gfc_vector3d(0, 0, GFC_PI),
+			gfc_vector3d(3, 3, 1));
+		gf3d_model_queue_render(self->numberModel, mat, GFC_COLOR_WHITE);
+	}
+
+	//get progress of order as percent between 0-1
+	patience = order_get_patience_percent(self->orderIndex);
+
+	if (patience < 0) return;
+
+	if (patience >= 0.5f)
+		barColor = GFC_COLOR_GREEN;
+	else if (patience >= 0.25f)
+		barColor = GFC_COLOR_YELLOW;
+	else
+		barColor = GFC_COLOR_RED;
+
+	//background black bar
+	draw_cube(
+		gfc_vector3d(x, y, barZ),
+		gfc_vector3d(barWidth, BAR_SIZE, BAR_SIZE), GFC_COLOR_BLACK);
+
+	//Timer bar
+	draw_cube(
+		gfc_vector3d(x + barWidth * 0.5f - (barWidth * patience) * 0.5f + 0.1f, y, barZ + 0.5f),
+		gfc_vector3d(barWidth * patience, BAR_SIZE + BAR_Y_INC, BAR_SIZE + BAR_Z_INC), barColor);  
+}
+
+static int table_accept(StationData* self, Entity* item)
+{
+	if (self->slot) return 0;
+	if (self->orderIndex < 0) return 0;
+	if (plate_is_dirty(item)) return 0;
+	if (plate_ingredient_count(item) <= 0) return 0;
+	if (!order_serve_at(self->orderIndex, item)) return 0;
+	return 1;
+}
+
+static void table_tick(StationData* self, float dt)
+{
+	ItemData* plate = item_get_data(self->slot);
+	if ((!plate) || (!plate->isPlate)) return;
+	if (plate->ingredientCount == 0) return; 
+
+	self->returnTimer += dt;
+	if (self->returnTimer < self->returnDelay) return;
+
+	//done "eating"
+	self->returnTimer = 0;
+	plate_clear(self->slot);
+	if (powerup_use_charge("to_go")) return;
+	plate_make_dirty(self->slot);
 }

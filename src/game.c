@@ -205,7 +205,7 @@ int main(int argc,char *argv[])
                 level_draw(level);
                 entity_system_draw();
                 order_draw();
-                powerup_draw();
+                powerup_hud_draw();
                 break;
             case MENU:
                 menu_draw();
@@ -270,10 +270,10 @@ static int world_start(int playerCount)
     if (playerCount == 2)
         player_spawn(gfc_vector3d(-15, 35, 4), 2);
     slog("world started with %i players", playerCount);
-    station_spawn_powerup("energy_drink");
-    station_spawn_powerup("double_money");
-    station_spawn_powerup("faster_cutting");
-    station_spawn_powerup("time_stop");
+    //station_spawn_powerup("energy_drink");
+    //station_spawn_powerup("double_money");
+    //station_spawn_powerup("faster_cutting");
+    //station_spawn_powerup("time_stop");
     station_spawn_powerup("to_go");
     return 1;
 }
@@ -299,17 +299,11 @@ static int kitchen_load(const char* filename)
     json = sj_load(filename);
     if (!json)
     {
-        slog("kitchen: failed to load %s", filename);
+        slog("failed to load %s", filename);
         return 0;
     }
 
     list = sj_object_get_value(json, "stations");
-    if (!list)
-    {
-        slog("kitchen: %s has no stations array", filename);
-        sj_free(json);
-        return 0;
-    }
 
     count = sj_array_get_count(list);
     for (i = 0; i < count; i++)
@@ -317,21 +311,21 @@ static int kitchen_load(const char* filename)
         entry = sj_array_get_nth(list, i);
         if (!entry)
         {
-            slog("kitchen: entry %i is not valid json", i);
+            slog("entry %i is not valid json", i);
             sj_free(json);
             return 0;
         }
 
         if (!sj_object_line_value(entry, "name", name))
         {
-            slog("kitchen: entry %i has no name", i);
+            slog("entry %i has no name", i);
             sj_free(json);
             return 0;
         }
 
-        if (!sj_object_get_vector3d(entry, "position", &position))
+        if(!sj_object_get_vector3d(entry, "position", &position))
         {
-            slog("kitchen: entry %i (%s) has no position", i, name);
+            slog("entry (%s) has no position", name);
             sj_free(json);
             return 0;
         }
@@ -343,7 +337,7 @@ static int kitchen_load(const char* filename)
 
         if (!station_spawn(name, position))
         {
-            slog("kitchen: entry %i (%s) failed to spawn", i, name);
+            slog("entry %i (%s) failed to spawn", i, name);
             sj_free(json);
             return 0;
         }
