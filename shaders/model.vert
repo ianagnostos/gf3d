@@ -8,11 +8,11 @@ layout(binding = 0) uniform UniformBufferObject
     mat4    proj;
     vec4    color;
     vec4    ambient;
-    vec4    lightPos[8];
-    vec4    lightColor[8];
+    vec4    lightPos[16];
+    vec4    lightColor[16];
     float   lightCount;
     vec3    padding;
-    vec3    padding2;
+    vec4    padding2;
 } ubo;
 
 out gl_PerVertex

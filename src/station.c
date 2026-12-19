@@ -426,14 +426,14 @@ void station_lights()
 	{
 		st = stations[i];
 		if (!st) continue;
-		above = gfc_vector3d(st->ent->position.x, st->ent->position.y, st->ent->position.z + 14);
+		above = gfc_vector3d(st->ent->position.x, st->ent->position.y, st->ent->position.z + 10);
 		item = item_get_data(st->slot);
 
 		if (st->interact == stove_interact)
 		{
 			if ((item) && (item->state != ITEM_BURNT))
 			{
-				gf3d_add_point_light(above, 20, gfc_color(1.0f, 0.55f, 0.2f, 1), 0.6f);
+				gf3d_add_point_light(above, 30, GFC_COLOR_ORANGE, 2.0f);
 				continue;
 			}
 
@@ -443,7 +443,7 @@ void station_lights()
 		{
 			if (fryer_is_cooking(st))
 			{
-				gf3d_add_point_light(above, 20, gfc_color(1.0f, 0.55f, 0.2f, 1), 0.6f);
+				gf3d_add_point_light(above, 30, GFC_COLOR_ORANGE, 2.0f);
 				continue;
 			}
 		}
@@ -452,7 +452,7 @@ void station_lights()
 		{
 			patience = order_get_patience_percent(st->orderIndex);
 			if (patience < 0) continue;
-			gf3d_add_point_light(above, 2, table_patience_color(patience), 0.25f);
+			gf3d_add_point_light(above, 20, table_patience_color(patience), 10.0f);
 			continue;
 		}
 	}

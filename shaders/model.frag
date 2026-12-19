@@ -8,11 +8,11 @@ layout(binding = 0) uniform UniformBufferObject
     mat4    proj;
     vec4    color;
     vec4    ambient;
-    vec4    lightPos[8];
-    vec4    lightColor[8];
+    vec4    lightPos[16];
+    vec4    lightColor[16];
     float   lightCount;
     vec3    padding;
-    vec3    padding2;
+    vec4    padding2;
 } ubo;
 
 layout(binding = 1) uniform sampler2D texSampler;
@@ -32,11 +32,20 @@ void main()
 
 	for (int i = 0; i < int(ubo.lightCount.x); i++)
 	{
-		vec3 lightDir = normalize(ubo.lightPos[i].xyz - FragPos);
-		float diff = max(dot(normal, lightDir), 0.0);
-		lighting += ubo.lightColor[i].rgb * ubo.lightColor[i].w * diff;
+		
+		vec3 lightVec = ubo.lightPos[i].xyz - FragPos;
+		float dist = length(lightVec);
+		vec3 lightDir = normalize(lightVec);
+
+		float radius = ubo.lightPos[i].w; 
+		float attenuation = clamp(1.0 - (dist / radius), 0.0, 1.0);
+		attenuation *= attenuation;
+		float diff = dot(normal, lightDir) * 0.5 + 0.5;
+		diff = diff * diff;
+		lighting += ubo.lightColor[i].rgb * ubo.lightColor[i].w * diff * attenuation;
 	}
 
 	vec3 result = lighting * texColor.rgb * inColorMod.rgb;
+	result = mix(result, vec3(1.0), 0.15);
 	outColor = vec4(result, texColor.a * inColorMod.a);
 }

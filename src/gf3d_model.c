@@ -271,6 +271,7 @@ ModelUBO gf3d_model_get_ubo(
     gf3d_vgraphics_get_projection_matrix(&proj);
     memcpy(ubo.proj, proj, sizeof(GFC_Matrix4));
 
+    ubo.ambientLighting = gfc_vector4d(ambientLight, ambientLight, ambientLight, 1.0f);
     ubo.color = gfc_color_to_vector4f(colorMod);
     memcpy(ubo.lightPosition, lightPosition, sizeof(lightPosition));
     memcpy(ubo.lightColor, lightColor, sizeof(lightColor));

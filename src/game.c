@@ -362,8 +362,12 @@ static void update_music()
 static void update_lights()
 {
     gf3d_light_clear();
-    gf3d_add_point_light(gfc_vector3d(30, 0, 30), 120, GFC_COLOR_GREY, 1.25f);
-    gf3d_add_point_light(gfc_vector3d(-50, 0, 20), 70, GFC_COLOR_LIGHTYELLOW, 1.0f);
+    gf3d_add_point_light(gfc_vector3d(55, -25, 30), 100, gfc_color(1.0f, 0.82f, 0.90f, 1), 0.8f);
+    gf3d_add_point_light(gfc_vector3d(5, -25, 30), 100, gfc_color(1.0f, 0.82f, 0.90f, 1), 0.8f);
+    gf3d_add_point_light(gfc_vector3d(55, 25, 30), 100, gfc_color(1.0f, 0.82f, 0.90f, 1), 0.8f);
+    gf3d_add_point_light(gfc_vector3d(5, 25, 30), 100, gfc_color(1.0f, 0.82f, 0.90f, 1), 0.8f);
+    gf3d_add_point_light(gfc_vector3d(-50, -25, 30), 100, gfc_color(1.0f, 0.88f, 0.82f, 1), 0.8f);
+    gf3d_add_point_light(gfc_vector3d(-50, 25, 30), 100, gfc_color(1.0f, 0.88f, 0.82f, 1), 0.8f);
     station_lights();
 }
 

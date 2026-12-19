@@ -3,7 +3,7 @@
 
 #include "gf3d_mesh.h"
 
-#define MAX_LIGHTS 8
+#define MAX_LIGHTS 16
 
 typedef struct
 {
