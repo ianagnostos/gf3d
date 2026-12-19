@@ -1,0 +1,7 @@
+{
+	"model":
+	{
+		"obj":"models/chef/idle_hold.obj",
+		"texture":"images/sushi_atlas.png"
+	}
+}

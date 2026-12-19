@@ -270,7 +270,7 @@ static int world_start(int playerCount)
     if (playerCount == 2)
         player_spawn(gfc_vector3d(-15, 35, 4), 2);
     slog("world started with %i players", playerCount);
-    //station_spawn_powerup("energy_drink");
+    station_spawn_powerup("energy_drink");
     //station_spawn_powerup("double_money");
     //station_spawn_powerup("faster_cutting");
     //station_spawn_powerup("time_stop");

@@ -11,11 +11,17 @@
 #include "item.h"
 #include "sfx.h"
 
-#define CAMERA_FOLLOW_DISTANCE 100
-#define CAMERA_HEIGHT 160
+#define CAMERA_FOLLOW_DISTANCE 90
+#define CAMERA_HEIGHT 150
 
-#define ITEM_HELD_HEIGHT 9.0f
-#define ITEM_HELD_FORWARD 0.0f
+#define ITEM_HELD_HEIGHT 7.0f
+#define ITEM_HELD_FORWARD 5.0f
+
+#define WALK_FRAMES 4
+#define WALK_FRAME_DISTANCE 4.0f
+
+static Model* walkModels[WALK_FRAMES] = { 0 };
+static Model* idleModel = NULL;
 
 extern float dt;
 
@@ -28,6 +34,7 @@ typedef struct
 {
 	int index;
 	float speed;
+	float walkDistance;
 	float facingX, facingY;
 	Entity* holding;
 	StationData* target;
@@ -37,6 +44,8 @@ typedef struct
 int player_think(Entity* self);
 int player_update(Entity* self);
 void player_free(Entity* self);
+
+static void player_load_models();
 
 Entity* player_get(int index)
 {
@@ -54,10 +63,11 @@ Entity* player_spawn(GFC_Vector3D position, int index)
 	self = entity_new();
 	if (!self) return NULL;
 
-	self->model = model_load("models/primitives/cube.model");
+	player_load_models();
+	self->model = idleModel;
 	self->position = position;
 	self->rotation = gfc_vector3d(0, 0, 0);
-	self->scale = gfc_vector3d(8, 8, 8);
+	self->scale = gfc_vector3d(1, 1, 1);
 	self->data = gfc_allocate_array(sizeof(PlayerEntityData), 1);
 	self->update = player_update;
 	self->think = player_think;
@@ -88,6 +98,7 @@ void player_free(Entity* self)
 	if ((!self) || (!self->data)) return;
 	data = (PlayerEntityData*)self->data;
 	players[data->index - 1] = NULL;
+	self->model = NULL;
 	free(data);
 	self->data = NULL;
 	//clean up borrowed resources
@@ -119,6 +130,7 @@ int player_think(Entity* self)
 	PlayerEntityData* data;
 	GFC_Vector3D move = { 0 };
 	float speed, boost;
+	int frame;
 
 	if ((!self) || (!self->data)) return 0;
 	data = self->data;
@@ -151,6 +163,16 @@ int player_think(Entity* self)
 		boost = powerup_get_value("energy_drink");
 		if (boost > 0) speed *= boost;
 		gfc_vector3d_scale(self->velocity, move, speed);
+
+		data->walkDistance += speed;
+		frame = (int)(data->walkDistance / WALK_FRAME_DISTANCE) % WALK_FRAMES;
+		if (walkModels[frame]) 
+			self->model = walkModels[frame];
+	}
+	else
+	{
+		data->walkDistance = 0;
+		if (idleModel) self->model = idleModel;
 	}
 
 	
@@ -224,4 +246,21 @@ void player_set_holding(Entity* player, Entity* item)
 	if (item) sfx_play("pickup");
 	else sfx_play("putdown");
 	d->holding = item;
+}
+
+static void player_load_models()
+{
+	GFC_TextLine path;
+	int i;
+
+	if (idleModel) return;		//already loaded
+	idleModel = model_load("models/chef/walk0.model");
+	if (!idleModel) slog("could not load idle model");
+
+	for (i = 0; i < WALK_FRAMES; i++)
+	{
+		gfc_line_sprintf(path, "models/chef/walk%i.model", i);
+		walkModels[i] = model_load(path);
+		if (!walkModels[i]) slog("could not load %s", path);
+	}
 }

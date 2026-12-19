@@ -1,0 +1,7 @@
+{
+	"model":
+	{
+		"obj":"models/chef/walk_3.obj",
+		"texture":"images/sushi_atlas.png"
+	}
+}
